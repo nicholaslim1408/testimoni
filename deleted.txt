@@ -1,0 +1,3 @@
+app/Http/Controllers/Auth/DummyLoginController.php
+resources/js/layouts/auth-layout.tsx
+tests/Feature/Auth/DummyLoginTest.php

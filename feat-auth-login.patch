@@ -1,0 +1,1848 @@
+diff --git a/app/Enums/Role.php b/app/Enums/Role.php
+new file mode 100644
+index 0000000..d171bd3
+--- /dev/null
++++ b/app/Enums/Role.php
+@@ -0,0 +1,39 @@
++<?php
++
++namespace App\Enums;
++
++/**
++ * Roles that have an account. "Publik" is not a role: public visitors never
++ * log in and only reach the routes under `/publik`.
++ */
++enum Role: string
++{
++    case Admin = 'admin';
++    case Pimpinan = 'pimpinan';
++    case Wilayah = 'wilayah';
++
++    public function label(): string
++    {
++        return match ($this) {
++            self::Admin => 'Admin BKAD',
++            self::Pimpinan => 'Pimpinan',
++            self::Wilayah => 'Wilayah / OPD',
++        };
++    }
++
++    /**
++     * Admin BKAD and Wilayah/OPD may upload data; Pimpinan only views.
++     */
++    public function canUpload(): bool
++    {
++        return $this === self::Admin || $this === self::Wilayah;
++    }
++
++    /**
++     * @return list<string>
++     */
++    public static function values(): array
++    {
++        return array_map(fn (self $role): string => $role->value, self::cases());
++    }
++}
+diff --git a/app/Http/Controllers/Auth/AuthenticatedSessionController.php b/app/Http/Controllers/Auth/AuthenticatedSessionController.php
+new file mode 100644
+index 0000000..30942d5
+--- /dev/null
++++ b/app/Http/Controllers/Auth/AuthenticatedSessionController.php
+@@ -0,0 +1,36 @@
++<?php
++
++namespace App\Http\Controllers\Auth;
++
++use App\Http\Controllers\Controller;
++use App\Http\Requests\Auth\LoginRequest;
++use Illuminate\Http\RedirectResponse;
++use Illuminate\Http\Request;
++use Illuminate\Support\Facades\Auth;
++use Inertia\Response;
++
++class AuthenticatedSessionController extends Controller
++{
++    public function create(): Response
++    {
++        return inertia('auth/login');
++    }
++
++    public function store(LoginRequest $request): RedirectResponse
++    {
++        $request->authenticate();
++        $request->session()->regenerate();
++
++        return redirect()->intended(route('ringkasan', absolute: false));
++    }
++
++    public function destroy(Request $request): RedirectResponse
++    {
++        Auth::guard('web')->logout();
++
++        $request->session()->invalidate();
++        $request->session()->regenerateToken();
++
++        return redirect()->route('login');
++    }
++}
+diff --git a/app/Http/Controllers/Auth/DummyLoginController.php b/app/Http/Controllers/Auth/DummyLoginController.php
+deleted file mode 100644
+index 72308b1..0000000
+--- a/app/Http/Controllers/Auth/DummyLoginController.php
++++ /dev/null
+@@ -1,33 +0,0 @@
+-<?php
+-
+-namespace App\Http\Controllers\Auth;
+-
+-use App\Http\Controllers\Controller;
+-use App\Http\Requests\Auth\LoginRequest;
+-use Illuminate\Http\RedirectResponse;
+-use Inertia\Response;
+-
+-/**
+- * TEMPORARY: lets the login page be built and reviewed before `feat/auth-scope`
+- * lands. Accepts any email with the password "password"; no session, no DB.
+- * The auth-scope owner replaces this controller (keep the route names
+- * `login` / `login.store` and the fields `email`, `password`, `remember`).
+- */
+-class DummyLoginController extends Controller
+-{
+-    public function create(): Response
+-    {
+-        return inertia('auth/login');
+-    }
+-
+-    public function store(LoginRequest $request): RedirectResponse
+-    {
+-        if ($request->string('password')->toString() !== 'password') {
+-            return back()->withErrors([
+-                'email' => 'Email atau kata sandi salah.',
+-            ])->onlyInput('email');
+-        }
+-
+-        return redirect()->route('ringkasan');
+-    }
+-}
+diff --git a/app/Http/Middleware/EnsureAccountIsActive.php b/app/Http/Middleware/EnsureAccountIsActive.php
+new file mode 100644
+index 0000000..06634f7
+--- /dev/null
++++ b/app/Http/Middleware/EnsureAccountIsActive.php
+@@ -0,0 +1,34 @@
++<?php
++
++namespace App\Http\Middleware;
++
++use App\Models\User;
++use Closure;
++use Illuminate\Http\Request;
++use Illuminate\Support\Facades\Auth;
++use Symfony\Component\HttpFoundation\Response;
++
++/**
++ * Ends the session of an account that Admin BKAD has deactivated, even when
++ * the user is already logged in.
++ */
++class EnsureAccountIsActive
++{
++    /**
++     * @param  Closure(Request): Response  $next
++     */
++    public function handle(Request $request, Closure $next): Response
++    {
++        $user = $request->user();
++
++        if ($user instanceof User && ! $user->is_active) {
++            Auth::guard('web')->logout();
++            $request->session()->invalidate();
++            $request->session()->regenerateToken();
++
++            return redirect()->route('login');
++        }
++
++        return $next($request);
++    }
++}
+diff --git a/app/Http/Middleware/EnsureUserHasRole.php b/app/Http/Middleware/EnsureUserHasRole.php
+new file mode 100644
+index 0000000..123861d
+--- /dev/null
++++ b/app/Http/Middleware/EnsureUserHasRole.php
+@@ -0,0 +1,30 @@
++<?php
++
++namespace App\Http\Middleware;
++
++use App\Enums\Role;
++use App\Models\User;
++use Closure;
++use Illuminate\Http\Request;
++use Symfony\Component\HttpFoundation\Response;
++
++/**
++ * Usage: `->middleware('role:admin,wilayah')`. Wrong role → 403.
++ * Hiding a menu is never enough; every protected route goes through here.
++ */
++class EnsureUserHasRole
++{
++    /**
++     * @param  Closure(Request): Response  $next
++     */
++    public function handle(Request $request, Closure $next, string ...$roles): Response
++    {
++        $user = $request->user();
++
++        $allowed = array_map(fn (string $role): Role => Role::from($role), $roles);
++
++        abort_unless($user instanceof User && $user->hasRole(...$allowed), 403);
++
++        return $next($request);
++    }
++}
+diff --git a/app/Http/Middleware/HandleInertiaRequests.php b/app/Http/Middleware/HandleInertiaRequests.php
+index 7441c9d..063c82c 100644
+--- a/app/Http/Middleware/HandleInertiaRequests.php
++++ b/app/Http/Middleware/HandleInertiaRequests.php
+@@ -2,6 +2,7 @@
+ 
+ namespace App\Http\Middleware;
+ 
++use App\Models\User;
+ use Illuminate\Http\Request;
+ use Inertia\Middleware;
+ 
+@@ -35,11 +36,22 @@ class HandleInertiaRequests extends Middleware
+      */
+     public function share(Request $request): array
+     {
++        $user = $request->user();
++
+         return [
+             ...parent::share($request),
+             'name' => config('app.name'),
+-            // Placeholder until `feat/auth-scope` shares the real user.
+-            'auth' => ['user' => null],
++            // Only what the UI needs. The role decides the layout (e.g. the
++            // upload strip); the server still checks it on every route.
++            'auth' => [
++                'user' => $user instanceof User ? [
++                    'id' => $user->id,
++                    'name' => $user->name,
++                    'username' => $user->username,
++                    'role' => $user->role?->value,
++                    'canUpload' => $user->canUpload(),
++                ] : null,
++            ],
+         ];
+     }
+ }
+diff --git a/app/Http/Requests/Auth/LoginRequest.php b/app/Http/Requests/Auth/LoginRequest.php
+index b6e6ec3..7e64bf3 100644
+--- a/app/Http/Requests/Auth/LoginRequest.php
++++ b/app/Http/Requests/Auth/LoginRequest.php
+@@ -2,24 +2,40 @@
+ 
+ namespace App\Http\Requests\Auth;
+ 
++use App\Enums\Role;
++use Illuminate\Auth\Events\Lockout;
+ use Illuminate\Foundation\Http\FormRequest;
++use Illuminate\Support\Facades\Auth;
++use Illuminate\Support\Facades\RateLimiter;
++use Illuminate\Support\Str;
++use Illuminate\Validation\Rule;
++use Illuminate\Validation\ValidationException;
+ 
+ class LoginRequest extends FormRequest
+ {
++    /** Same message for every failure, so it never reveals which field was wrong. */
++    public const string FAILED = 'Username atau kata sandi Anda salah. Coba lagi!';
++
++    private const int MAX_ATTEMPTS = 5;
++
++    private const int DECAY_SECONDS = 60;
++
+     public function authorize(): bool
+     {
+         return true;
+     }
+ 
+     /**
+-     * @return array<string, array<int, string>>
++     * @return array<string, array<int, mixed>>
+      */
+     public function rules(): array
+     {
+         return [
+-            'email' => ['required', 'email'],
+-            'password' => ['required', 'string'],
+-            'remember' => ['sometimes', 'boolean'],
++            'role' => ['required', 'string', Rule::in(Role::values())],
++            // Letters, digits, dot, underscore, dash only: no spaces, quotes,
++            // slashes or angle brackets can reach the query or the page.
++            'username' => ['required', 'string', 'max:50', 'regex:/^[A-Za-z0-9._-]+$/'],
++            'password' => ['required', 'string', 'max:100'],
+         ];
+     }
+ 
+@@ -29,9 +45,61 @@ class LoginRequest extends FormRequest
+     public function messages(): array
+     {
+         return [
+-            'email.required' => 'Email wajib diisi.',
+-            'email.email' => 'Format email tidak valid.',
++            'role.required' => 'Pilih peran terlebih dahulu.',
++            'role.in' => self::FAILED,
++            'username.required' => 'Username wajib diisi.',
++            'username.max' => self::FAILED,
++            'username.regex' => self::FAILED,
+             'password.required' => 'Kata sandi wajib diisi.',
++            'password.max' => self::FAILED,
++        ];
++    }
++
++    /**
++     * Log in only when role, username and password all match an active account.
++     *
++     * @throws ValidationException
++     */
++    public function authenticate(): void
++    {
++        $this->ensureIsNotRateLimited();
++
++        $credentials = [
++            'username' => $this->string('username')->toString(),
++            'password' => $this->string('password')->toString(),
++            'role' => $this->string('role')->toString(),
++            'is_active' => true,
+         ];
++
++        if (! Auth::attempt($credentials)) {
++            RateLimiter::hit($this->throttleKey(), self::DECAY_SECONDS);
++
++            throw ValidationException::withMessages(['username' => self::FAILED]);
++        }
++
++        RateLimiter::clear($this->throttleKey());
++    }
++
++    /**
++     * @throws ValidationException
++     */
++    private function ensureIsNotRateLimited(): void
++    {
++        if (! RateLimiter::tooManyAttempts($this->throttleKey(), self::MAX_ATTEMPTS)) {
++            return;
++        }
++
++        event(new Lockout($this));
++
++        $seconds = RateLimiter::availableIn($this->throttleKey());
++
++        throw ValidationException::withMessages([
++            'username' => "Terlalu banyak percobaan masuk. Coba lagi dalam {$seconds} detik.",
++        ]);
++    }
++
++    private function throttleKey(): string
++    {
++        return Str::transliterate(Str::lower($this->string('username')->toString()).'|'.$this->ip());
+     }
+ }
+diff --git a/app/Models/User.php b/app/Models/User.php
+index 69d082e..a586380 100644
+--- a/app/Models/User.php
++++ b/app/Models/User.php
+@@ -2,6 +2,7 @@
+ 
+ namespace App\Models;
+ 
++use App\Enums\Role;
+ use Database\Factories\UserFactory;
+ use Illuminate\Database\Eloquent\Attributes\Fillable;
+ use Illuminate\Database\Eloquent\Attributes\Hidden;
+@@ -13,14 +14,17 @@ use Illuminate\Support\Carbon;
+ /**
+  * @property int $id
+  * @property string $name
+- * @property string $email
++ * @property string|null $username
++ * @property Role|null $role
++ * @property bool $is_active
++ * @property string|null $email
+  * @property Carbon|null $email_verified_at
+  * @property string $password
+  * @property string|null $remember_token
+  * @property Carbon|null $created_at
+  * @property Carbon|null $updated_at
+  */
+-#[Fillable(['name', 'email', 'password'])]
++#[Fillable(['name', 'username', 'role', 'is_active', 'email', 'password'])]
+ #[Hidden(['password', 'remember_token'])]
+ class User extends Authenticatable
+ {
+@@ -35,8 +39,20 @@ class User extends Authenticatable
+     protected function casts(): array
+     {
+         return [
++            'role' => Role::class,
++            'is_active' => 'boolean',
+             'email_verified_at' => 'datetime',
+             'password' => 'hashed',
+         ];
+     }
++
++    public function hasRole(Role ...$roles): bool
++    {
++        return $this->role !== null && in_array($this->role, $roles, true);
++    }
++
++    public function canUpload(): bool
++    {
++        return $this->role?->canUpload() ?? false;
++    }
+ }
+diff --git a/app/Providers/AppServiceProvider.php b/app/Providers/AppServiceProvider.php
+index f1525e9..66a9341 100644
+--- a/app/Providers/AppServiceProvider.php
++++ b/app/Providers/AppServiceProvider.php
+@@ -3,8 +3,11 @@
+ namespace App\Providers;
+ 
+ use Carbon\CarbonImmutable;
++use Illuminate\Cache\RateLimiting\Limit;
++use Illuminate\Http\Request;
+ use Illuminate\Support\Facades\Date;
+ use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Facades\RateLimiter;
+ use Illuminate\Support\ServiceProvider;
+ use Illuminate\Validation\Rules\Password;
+ 
+@@ -24,6 +27,16 @@ class AppServiceProvider extends ServiceProvider
+     public function boot(): void
+     {
+         $this->configureDefaults();
++        $this->configureRateLimiting();
++    }
++
++    /**
++     * Public page: fixed window of 60 requests per minute per IP, then 429
++     * until the minute is over.
++     */
++    protected function configureRateLimiting(): void
++    {
++        RateLimiter::for('publik', fn (Request $request): Limit => Limit::perMinute(60)->by((string) $request->ip()));
+     }
+ 
+     /**
+diff --git a/bootstrap/app.php b/bootstrap/app.php
+index bf216c2..2952687 100644
+--- a/bootstrap/app.php
++++ b/bootstrap/app.php
+@@ -1,5 +1,7 @@
+ <?php
+ 
++use App\Http\Middleware\EnsureAccountIsActive;
++use App\Http\Middleware\EnsureUserHasRole;
+ use App\Http\Middleware\HandleInertiaRequests;
+ use Illuminate\Foundation\Application;
+ use Illuminate\Foundation\Configuration\Exceptions;
+@@ -17,6 +19,15 @@ return Application::configure(basePath: dirname(__DIR__))
+             HandleInertiaRequests::class,
+             AddLinkHeadersForPreloadedAssets::class,
+         ]);
++
++        $middleware->alias([
++            'role' => EnsureUserHasRole::class,
++            'active' => EnsureAccountIsActive::class,
++        ]);
++
++        // Guests go to the login page; logged-in users skip it.
++        $middleware->redirectGuestsTo(fn () => route('login'));
++        $middleware->redirectUsersTo(fn () => route('ringkasan'));
+     })
+     ->withExceptions(function (Exceptions $exceptions): void {
+         //
+diff --git a/database/factories/UserFactory.php b/database/factories/UserFactory.php
+index c4ceb07..11038a7 100644
+--- a/database/factories/UserFactory.php
++++ b/database/factories/UserFactory.php
+@@ -2,6 +2,7 @@
+ 
+ namespace Database\Factories;
+ 
++use App\Enums\Role;
+ use App\Models\User;
+ use Illuminate\Database\Eloquent\Factories\Factory;
+ use Illuminate\Support\Facades\Hash;
+@@ -26,6 +27,9 @@ class UserFactory extends Factory
+     {
+         return [
+             'name' => fake()->name(),
++            'username' => fake()->unique()->regexify('[a-z]{6}[0-9]{3}'),
++            'role' => Role::Wilayah,
++            'is_active' => true,
+             'email' => fake()->unique()->safeEmail(),
+             'email_verified_at' => now(),
+             'password' => static::$password ??= Hash::make('password'),
+@@ -33,6 +37,26 @@ class UserFactory extends Factory
+         ];
+     }
+ 
++    public function admin(): static
++    {
++        return $this->state(fn (array $attributes) => ['role' => Role::Admin]);
++    }
++
++    public function pimpinan(): static
++    {
++        return $this->state(fn (array $attributes) => ['role' => Role::Pimpinan]);
++    }
++
++    public function wilayah(): static
++    {
++        return $this->state(fn (array $attributes) => ['role' => Role::Wilayah]);
++    }
++
++    public function inactive(): static
++    {
++        return $this->state(fn (array $attributes) => ['is_active' => false]);
++    }
++
+     /**
+      * Indicate that the model's email address should be unverified.
+      */
+diff --git a/database/migrations/2026_12_05_000000_add_login_fields_to_users_table.php b/database/migrations/2026_12_05_000000_add_login_fields_to_users_table.php
+new file mode 100644
+index 0000000..24ae526
+--- /dev/null
++++ b/database/migrations/2026_12_05_000000_add_login_fields_to_users_table.php
+@@ -0,0 +1,30 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    /**
++     * Login uses role + username + password (accounts are created by Admin BKAD).
++     */
++    public function up(): void
++    {
++        Schema::table('users', function (Blueprint $table) {
++            $table->string('username', 50)->nullable()->unique()->after('name');
++            $table->string('role', 20)->nullable()->index()->after('username');
++            $table->boolean('is_active')->default(true)->after('role');
++            $table->string('email')->nullable()->change();
++        });
++    }
++
++    public function down(): void
++    {
++        Schema::table('users', function (Blueprint $table) {
++            $table->dropUnique(['username']);
++            $table->dropIndex(['role']);
++            $table->dropColumn(['username', 'role', 'is_active']);
++        });
++    }
++};
+diff --git a/database/seeders/DatabaseSeeder.php b/database/seeders/DatabaseSeeder.php
+index 6b901f8..b89307e 100644
+--- a/database/seeders/DatabaseSeeder.php
++++ b/database/seeders/DatabaseSeeder.php
+@@ -2,6 +2,7 @@
+ 
+ namespace Database\Seeders;
+ 
++use App\Enums\Role;
+ use App\Models\User;
+ use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+ use Illuminate\Database\Seeder;
+@@ -12,14 +13,22 @@ class DatabaseSeeder extends Seeder
+ 
+     /**
+      * Seed the application's database.
++     *
++     * Demo accounts (password "password") exist only outside production, so
++     * the team can try each role locally. Real accounts are made by Admin BKAD.
+      */
+     public function run(): void
+     {
+-        // User::factory(10)->create();
++        if (app()->isProduction()) {
++            return;
++        }
+ 
+-        User::factory()->create([
+-            'name' => 'Test User',
+-            'email' => 'test@example.com',
+-        ]);
++        foreach (Role::cases() as $role) {
++            User::factory()->create([
++                'name' => "Demo {$role->label()}",
++                'username' => $role->value,
++                'role' => $role,
++            ]);
++        }
+     }
+ }
+diff --git a/resources/css/app.css b/resources/css/app.css
+index 5192d29..fea3753 100644
+--- a/resources/css/app.css
++++ b/resources/css/app.css
+@@ -9,6 +9,9 @@
+ @theme inline {
+     --font-heading: var(--font-sans);
+     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
++    /* Login design: button text in Inter, field text in Lato. */
++    --font-inter: 'Inter', ui-sans-serif, system-ui, sans-serif;
++    --font-lato: 'Lato', ui-sans-serif, system-ui, sans-serif;
+ 
+     --color-ring: var(--ring);
+     --color-input: var(--input);
+@@ -39,6 +42,12 @@
+     --color-warning: var(--warning);
+     --color-warning-soft: var(--warning-soft);
+     --color-track: var(--track);
++    --color-brand: var(--brand);
++    --color-brand-hover: var(--brand-hover);
++    --color-label: var(--label);
++    --color-subtle: var(--subtle);
++    --color-placeholder: var(--placeholder);
++    --color-danger-tint: var(--danger-tint);
+ 
+     --color-chart-1: var(--chart-1);
+     --color-chart-2: var(--chart-2);
+@@ -74,6 +83,9 @@
+     --secondary-foreground: #0039c7;
+     --accent: #eef3ff;
+     --accent-foreground: #0039c7;
++    /* Login button (#0040C1 in the design) */
++    --brand: #0040c1;
++    --brand-hover: #00359e;
+ 
+     /* Neutrals */
+     --muted: #eef1f6;
+@@ -82,6 +94,9 @@
+     --input: #d0d5dd;
+     --ring: #6b8ef0;
+     --track: #e4e7ec;
++    --label: #344054;
++    --subtle: #475467;
++    --placeholder: #98a2b3;
+ 
+     /* Status tones */
+     --info: #2563eb;
+@@ -90,6 +105,7 @@
+     --success-soft: #dcfae6;
+     --danger: #b42318;
+     --danger-soft: #fee4e2;
++    --danger-tint: #fffbfa;
+     --destructive: #b42318;
+     --warning: #f5b800;
+     --warning-soft: #fff6d6;
+diff --git a/resources/js/components/app-header.tsx b/resources/js/components/app-header.tsx
+index c2b0d93..705e688 100644
+--- a/resources/js/components/app-header.tsx
++++ b/resources/js/components/app-header.tsx
+@@ -1,5 +1,5 @@
+ import { Link, usePage } from '@inertiajs/react';
+-import { Bell, Folder, Menu, Search } from 'lucide-react';
++import { Bell, LogOut, Menu, Search } from 'lucide-react';
+ import { useState } from 'react';
+ import { buttonVariants } from '@/components/ui/button';
+ import { Input } from '@/components/ui/input';
+@@ -10,10 +10,14 @@ import {
+     SheetTitle,
+     SheetTrigger,
+ } from '@/components/ui/sheet';
+-import { useRole } from '@/hooks/use-role';
+ import { cn } from '@/lib/utils';
+-import { asetDaerah, pajakPbb, realisasiAnggaran, ringkasan } from '@/routes';
+-import { impor } from '@/routes/admin';
++import {
++    asetDaerah,
++    logout,
++    pajakPbb,
++    realisasiAnggaran,
++    ringkasan,
++} from '@/routes';
+ 
+ const NAV_ITEMS = [
+     { label: 'Ringkasan', href: ringkasan().url },
+@@ -55,24 +59,8 @@ function SearchField({ className }: { className?: string }) {
+     );
+ }
+ 
+-function HeaderAction({ unreadCount }: AppHeaderProps) {
+-    const role = useRole();
+-
+-    if (role === 'admin') {
+-        return (
+-            <Link
+-                href={impor().url}
+-                className={cn(
+-                    buttonVariants(),
+-                    'h-11 gap-2 rounded-lg px-4 text-sm font-semibold',
+-                )}
+-            >
+-                Kelola Data
+-                <Folder aria-hidden className="size-5" />
+-            </Link>
+-        );
+-    }
+-
++/** Bell for unread Catatan: the same for every role, as in the design. */
++function NotificationButton({ unreadCount }: AppHeaderProps) {
+     return (
+         <button
+             type="button"
+@@ -92,6 +80,28 @@ function HeaderAction({ unreadCount }: AppHeaderProps) {
+     );
+ }
+ 
++/**
++ * Not in the Figma yet: every account needs a way to end its session.
++ * Agree the final placement with the designer.
++ */
++function LogoutButton() {
++    return (
++        <Link
++            href={logout().url}
++            method="post"
++            as="button"
++            aria-label="Keluar"
++            title="Keluar"
++            className={cn(
++                buttonVariants({ variant: 'outline' }),
++                'hidden size-11 shrink-0 rounded-lg p-0 lg:inline-flex',
++            )}
++        >
++            <LogOut aria-hidden className="size-5" />
++        </Link>
++    );
++}
++
+ export default function AppHeader({ unreadCount }: AppHeaderProps) {
+     const { url } = usePage();
+     const [open, setOpen] = useState(false);
+@@ -130,7 +140,8 @@ export default function AppHeader({ unreadCount }: AppHeaderProps) {
+                 <SearchField className="hidden w-80 lg:block" />
+ 
+                 <div className="ml-auto flex items-center gap-2 lg:ml-0">
+-                    <HeaderAction unreadCount={unreadCount} />
++                    <NotificationButton unreadCount={unreadCount} />
++                    <LogoutButton />
+ 
+                     <Sheet open={open} onOpenChange={setOpen}>
+                         <SheetTrigger
+@@ -171,6 +182,15 @@ export default function AppHeader({ unreadCount }: AppHeaderProps) {
+                                     </Link>
+                                 ))}
+                             </nav>
++                            <Link
++                                href={logout().url}
++                                method="post"
++                                as="button"
++                                className="mt-auto flex items-center gap-2 rounded-lg px-3 py-3 text-left text-sm font-medium text-danger hover:bg-danger-soft"
++                            >
++                                <LogOut aria-hidden className="size-5" />
++                                Keluar
++                            </Link>
+                         </SheetContent>
+                     </Sheet>
+                 </div>
+diff --git a/resources/js/components/feedback/error-toast.tsx b/resources/js/components/feedback/error-toast.tsx
+new file mode 100644
+index 0000000..da066df
+--- /dev/null
++++ b/resources/js/components/feedback/error-toast.tsx
+@@ -0,0 +1,50 @@
++import { CircleAlert, X } from 'lucide-react';
++import { toast } from 'sonner';
++
++type ErrorToastProps = {
++    id: string | number;
++    title: string;
++    message: string;
++};
++
++/** "Terjadi Kesalahan" card from the design, shown bottom-right. */
++function ErrorToast({ id, title, message }: ErrorToastProps) {
++    return (
++        <div
++            role="alert"
++            className="w-[400px] max-w-[calc(100vw-2rem)] rounded-lg border border-danger-soft bg-danger-tint font-sans shadow-lg"
++        >
++            <div className="mx-4 flex items-center gap-2 border-b border-danger-soft py-3">
++                <CircleAlert
++                    aria-hidden
++                    className="size-5 shrink-0 text-danger"
++                />
++                <p className="flex-1 text-lg leading-5 font-semibold text-danger">
++                    {title}
++                </p>
++                <button
++                    type="button"
++                    onClick={() => toast.dismiss(id)}
++                    aria-label="Tutup notifikasi"
++                    className="rounded p-0.5 text-subtle outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-danger-soft"
++                >
++                    <X aria-hidden className="size-5" />
++                </button>
++            </div>
++            <p className="px-4 py-3 text-base leading-6 text-foreground">
++                {message}
++            </p>
++        </div>
++    );
++}
++
++/**
++ * Show an error notification. The message is rendered as plain text by React
++ * (never as HTML), so text typed by a user cannot inject markup or scripts.
++ */
++export function showErrorToast(message: string, title = 'Terjadi Kesalahan') {
++    toast.custom(
++        (id) => <ErrorToast id={id} title={title} message={message} />,
++        { duration: 6000 },
++    );
++}
+diff --git a/resources/js/components/password-input.tsx b/resources/js/components/password-input.tsx
+new file mode 100644
+index 0000000..e053ed2
+--- /dev/null
++++ b/resources/js/components/password-input.tsx
+@@ -0,0 +1,38 @@
++import { Eye, EyeOff } from 'lucide-react';
++import { useState } from 'react';
++import type { ComponentProps } from 'react';
++import { Input } from '@/components/ui/input';
++import { cn } from '@/lib/utils';
++
++type PasswordInputProps = Omit<ComponentProps<'input'>, 'type'>;
++
++/**
++ * Password field with the eye toggle on the left (as in the design).
++ * Text is masked as dots until the eye is clicked.
++ */
++export function PasswordInput({ className, ...props }: PasswordInputProps) {
++    const [visible, setVisible] = useState(false);
++    const Icon = visible ? EyeOff : Eye;
++
++    return (
++        <div className="relative">
++            <button
++                type="button"
++                onClick={() => setVisible((v) => !v)}
++                aria-label={
++                    visible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'
++                }
++                aria-pressed={visible}
++                className="absolute inset-y-0 left-0 z-10 flex w-10 items-center justify-center rounded-l-lg text-subtle outline-none hover:text-foreground focus-visible:text-brand"
++            >
++                <Icon aria-hidden className="size-4" />
++            </button>
++            {/* `pl-10` last so it wins over the caller's padding. */}
++            <Input
++                type={visible ? 'text' : 'password'}
++                className={cn(className, 'pl-10')}
++                {...props}
++            />
++        </div>
++    );
++}
+diff --git a/resources/js/hooks/use-role.ts b/resources/js/hooks/use-role.ts
+index 8796ecd..4a7443b 100644
+--- a/resources/js/hooks/use-role.ts
++++ b/resources/js/hooks/use-role.ts
+@@ -1,42 +1,21 @@
+ import { usePage } from '@inertiajs/react';
+ import type { Role, User } from '@/types/auth';
+ 
+-const ROLES: Role[] = ['admin', 'pimpinan', 'wilayah'];
+-const STORAGE_KEY = 'dev-role';
+-
+-function readDevRole(): Role | null {
+-    try {
+-        const requested = new URLSearchParams(window.location.search).get('as');
+-
+-        if (requested && (ROLES as string[]).includes(requested)) {
+-            sessionStorage.setItem(STORAGE_KEY, requested);
+-        }
+-
+-        const stored = sessionStorage.getItem(STORAGE_KEY);
+-
+-        return stored && (ROLES as string[]).includes(stored)
+-            ? (stored as Role)
+-            : null;
+-    } catch {
+-        return null;
+-    }
++/** Logged-in user shared by the server, or `null` for a guest. */
++export function useAuthUser(): User | null {
++    return usePage<{ auth: { user: User | null } }>().props.auth.user;
+ }
+ 
+ /**
+- * Current user's role. Until `feat/auth-scope` shares the real user, local
+- * development can switch role with `?as=admin|pimpinan|wilayah`
+- * (default `pimpinan`), remembered for the browser session. The override is ignored in production builds.
++ * Current user's role, or `null` for a guest. There is no default role and no
++ * client-side override: the role always comes from the server session.
++ * Use it only to shape the UI; the server checks access on every route.
+  */
+-export function useRole(): Role {
+-    const { auth } = usePage<{ auth: { user: User | null } }>().props;
+-
+-    if (auth.user) {
+-        return auth.user.role;
+-    }
+-
+-    if (import.meta.env.DEV && typeof window !== 'undefined') {
+-        return readDevRole() ?? 'pimpinan';
+-    }
++export function useRole(): Role | null {
++    return useAuthUser()?.role ?? null;
++}
+ 
+-    return 'pimpinan';
++/** Whether the current user may upload data (Admin BKAD, Wilayah/OPD). */
++export function useCanUpload(): boolean {
++    return useAuthUser()?.canUpload ?? false;
+ }
+diff --git a/resources/js/layouts/auth-layout.tsx b/resources/js/layouts/auth-layout.tsx
+deleted file mode 100644
+index 5bc3d52..0000000
+--- a/resources/js/layouts/auth-layout.tsx
++++ /dev/null
+@@ -1,37 +0,0 @@
+-import type { ReactNode } from 'react';
+-
+-type AuthLayoutProps = {
+-    title: string;
+-    description?: string;
+-    children: ReactNode;
+-};
+-
+-export default function AuthLayout({
+-    title,
+-    description,
+-    children,
+-}: AuthLayoutProps) {
+-    return (
+-        <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-10">
+-            <div className="w-full max-w-md">
+-                <div className="mb-6 flex flex-col items-center gap-3 text-center">
+-                    <div className="size-12 rounded-xl bg-muted-foreground/50" />
+-                    <div>
+-                        <h1 className="text-xl font-bold text-foreground">
+-                            {title}
+-                        </h1>
+-                        {description ? (
+-                            <p className="mt-1 text-sm text-muted-foreground">
+-                                {description}
+-                            </p>
+-                        ) : null}
+-                    </div>
+-                </div>
+-
+-                <div className="rounded-xl border border-border bg-card p-6 shadow-card sm:p-8">
+-                    {children}
+-                </div>
+-            </div>
+-        </div>
+-    );
+-}
+diff --git a/resources/js/pages/auth/login.tsx b/resources/js/pages/auth/login.tsx
+index 5114f86..9385382 100644
+--- a/resources/js/pages/auth/login.tsx
++++ b/resources/js/pages/auth/login.tsx
+@@ -1,22 +1,106 @@
+-import { Head, useForm } from '@inertiajs/react';
+-import type { FormEvent } from 'react';
++import { Head, router, useForm } from '@inertiajs/react';
++import type { FormEvent, ReactNode } from 'react';
++import { showErrorToast } from '@/components/feedback/error-toast';
++import { PasswordInput } from '@/components/password-input';
+ import { Button } from '@/components/ui/button';
+-import { Checkbox } from '@/components/ui/checkbox';
+ import { Input } from '@/components/ui/input';
+ import { Label } from '@/components/ui/label';
+-import AuthLayout from '@/layouts/auth-layout';
++import {
++    Select,
++    SelectContent,
++    SelectItem,
++    SelectTrigger,
++    SelectValue,
++} from '@/components/ui/select';
++import { Toaster } from '@/components/ui/sonner';
++import { cn } from '@/lib/utils';
++import { publik } from '@/routes';
+ import { store } from '@/routes/login';
++import type { LoginRole } from '@/types/auth';
++
++const ROLE_OPTIONS: { value: LoginRole; label: string }[] = [
++    { value: 'admin', label: 'Admin' },
++    { value: 'pimpinan', label: 'Pimpinan' },
++    { value: 'wilayah', label: 'Wilayah / OPD' },
++    { value: 'publik', label: 'Publik' },
++];
++
++const FAILED = 'Username atau kata sandi Anda salah. Coba lagi!';
++
++/** Field style from the design: 40px high, Lato 16/24, grey border. */
++const fieldClass =
++    'h-10 rounded-lg border-input bg-white px-3.5 font-lato text-base leading-6 text-foreground shadow-xs placeholder:text-placeholder md:text-base focus-visible:border-brand focus-visible:ring-brand/15';
++
++type LoginForm = {
++    role: LoginRole;
++    username: string;
++    password: string;
++};
++
++function FieldLabel({
++    htmlFor,
++    children,
++}: {
++    htmlFor?: string;
++    children: ReactNode;
++}) {
++    return (
++        <Label
++            htmlFor={htmlFor}
++            className="gap-0 text-sm leading-[21px] font-medium text-label"
++        >
++            {children}
++            <span aria-hidden className="text-danger">
++                *
++            </span>
++        </Label>
++    );
++}
+ 
+ export default function Login() {
+-    const form = useForm({
+-        email: '',
++    const form = useForm<LoginForm>({
++        role: 'admin',
++        username: '',
+         password: '',
+-        remember: false,
+     });
+ 
++    const isPublik = form.data.role === 'publik';
++
++    const changeRole = (value: LoginRole | null) => {
++        if (!value) {
++            return;
++        }
++
++        // Publik has no account: drop anything typed so it is never kept.
++        form.setData(
++            value === 'publik'
++                ? { role: value, username: '', password: '' }
++                : { ...form.data, role: value },
++        );
++    };
++
+     const submit = (event: FormEvent) => {
+         event.preventDefault();
++
++        if (isPublik) {
++            // No session and nothing sent to the login endpoint: the public
++            // route is open to everyone and only serves public data.
++            router.visit(publik().url);
++
++            return;
++        }
++
++        if (!form.data.username.trim() || !form.data.password) {
++            showErrorToast('Lengkapi username dan kata sandi terlebih dahulu.');
++
++            return;
++        }
++
+         form.post(store().url, {
++            onError: (errors) =>
++                showErrorToast(
++                    errors.username ?? errors.password ?? errors.role ?? FAILED,
++                ),
+             onFinish: () => form.reset('password'),
+         });
+     };
+@@ -24,101 +108,116 @@ export default function Login() {
+     return (
+         <>
+             <Head title="Masuk" />
+-            <AuthLayout
+-                title="Dashboard Keuangan & Aset Daerah"
+-                description="Masuk dengan akun yang dibuat oleh Admin BKAD."
+-            >
+-                <form
+-                    onSubmit={submit}
+-                    className="flex flex-col gap-5"
+-                    noValidate
+-                >
+-                    <div className="flex flex-col gap-2">
+-                        <Label htmlFor="email">Email</Label>
+-                        <Input
+-                            id="email"
+-                            type="email"
+-                            name="email"
+-                            autoComplete="username"
+-                            autoFocus
+-                            required
+-                            placeholder="nama@kulonprogokab.go.id"
+-                            value={form.data.email}
+-                            onChange={(e) =>
+-                                form.setData('email', e.target.value)
+-                            }
+-                            aria-invalid={form.errors.email ? true : undefined}
+-                            aria-describedby={
+-                                form.errors.email ? 'email-error' : undefined
+-                            }
+-                            className="h-11"
+-                        />
+-                        {form.errors.email ? (
+-                            <p
+-                                id="email-error"
+-                                role="alert"
+-                                className="text-sm text-danger"
+-                            >
+-                                {form.errors.email}
+-                            </p>
+-                        ) : null}
+-                    </div>
+-
+-                    <div className="flex flex-col gap-2">
+-                        <Label htmlFor="password">Kata sandi</Label>
+-                        <Input
+-                            id="password"
+-                            type="password"
+-                            name="password"
+-                            autoComplete="current-password"
+-                            required
+-                            value={form.data.password}
+-                            onChange={(e) =>
+-                                form.setData('password', e.target.value)
+-                            }
+-                            aria-invalid={
+-                                form.errors.password ? true : undefined
+-                            }
+-                            aria-describedby={
+-                                form.errors.password
+-                                    ? 'password-error'
+-                                    : undefined
+-                            }
+-                            className="h-11"
+-                        />
+-                        {form.errors.password ? (
+-                            <p
+-                                id="password-error"
+-                                role="alert"
+-                                className="text-sm text-danger"
++            <main className="flex min-h-svh items-center justify-center bg-white px-4 py-10">
++                <div className="w-full max-w-[432px]">
++                    <h1 className="text-center text-[34px] leading-[51px] font-bold text-foreground">
++                        Selamat Datang Kembali!
++                    </h1>
++                    <p className="mt-1 text-center text-sm leading-[21px] text-subtle">
++                        Silakan masuk untuk mulai mengelola data
++                    </p>
++
++                    <form
++                        onSubmit={submit}
++                        noValidate
++                        className="mt-7 flex flex-col gap-4"
++                    >
++                        <div className="flex flex-col gap-2">
++                            <FieldLabel htmlFor="role">Peran</FieldLabel>
++                            <Select
++                                items={ROLE_OPTIONS}
++                                value={form.data.role}
++                                onValueChange={changeRole}
+                             >
+-                                {form.errors.password}
++                                <SelectTrigger
++                                    id="role"
++                                    className={cn(
++                                        fieldClass,
++                                        'w-full pr-3.5 data-[size=default]:h-10 [&_svg]:text-subtle',
++                                    )}
++                                >
++                                    <SelectValue placeholder="Pilih peran" />
++                                </SelectTrigger>
++                                <SelectContent>
++                                    {ROLE_OPTIONS.map((option) => (
++                                        <SelectItem
++                                            key={option.value}
++                                            value={option.value}
++                                            className="py-2 font-lato text-base"
++                                        >
++                                            {option.label}
++                                        </SelectItem>
++                                    ))}
++                                </SelectContent>
++                            </Select>
++                        </div>
++
++                        {isPublik ? (
++                            <p className="rounded-lg bg-accent px-3.5 py-2.5 text-sm leading-[21px] text-subtle">
++                                Masuk sebagai masyarakat umum tanpa akun. Anda
++                                hanya dapat melihat data yang dibuka untuk
++                                publik.
+                             </p>
+-                        ) : null}
+-                    </div>
+-
+-                    <div className="flex items-center gap-2">
+-                        <Checkbox
+-                            id="remember"
+-                            checked={form.data.remember}
+-                            onCheckedChange={(checked) =>
+-                                form.setData('remember', checked === true)
+-                            }
+-                        />
+-                        <Label htmlFor="remember" className="font-normal">
+-                            Ingat saya
+-                        </Label>
+-                    </div>
+-
+-                    <Button
+-                        type="submit"
+-                        disabled={form.processing}
+-                        className="h-11 w-full text-sm font-semibold"
+-                    >
+-                        {form.processing ? 'Memproses…' : 'Masuk'}
+-                    </Button>
+-                </form>
+-            </AuthLayout>
++                        ) : (
++                            <>
++                                <div className="flex flex-col gap-2">
++                                    <FieldLabel htmlFor="username">
++                                        Username
++                                    </FieldLabel>
++                                    <Input
++                                        id="username"
++                                        name="username"
++                                        autoComplete="username"
++                                        autoCapitalize="none"
++                                        spellCheck={false}
++                                        maxLength={50}
++                                        placeholder="Masukkan username"
++                                        value={form.data.username}
++                                        onChange={(e) =>
++                                            form.setData(
++                                                'username',
++                                                e.target.value,
++                                            )
++                                        }
++                                        className={fieldClass}
++                                    />
++                                </div>
++
++                                <div className="flex flex-col gap-2">
++                                    <FieldLabel htmlFor="password">
++                                        Kata Sandi
++                                    </FieldLabel>
++                                    <PasswordInput
++                                        id="password"
++                                        name="password"
++                                        autoComplete="current-password"
++                                        maxLength={100}
++                                        placeholder="Masukkan kata sandi"
++                                        value={form.data.password}
++                                        onChange={(e) =>
++                                            form.setData(
++                                                'password',
++                                                e.target.value,
++                                            )
++                                        }
++                                        className={fieldClass}
++                                    />
++                                </div>
++                            </>
++                        )}
++
++                        <Button
++                            type="submit"
++                            disabled={form.processing}
++                            className="mt-1.5 h-10 w-full rounded-lg bg-brand font-inter text-base leading-6 font-medium text-white hover:bg-brand-hover"
++                        >
++                            {form.processing ? 'Memproses…' : 'Masuk'}
++                        </Button>
++                    </form>
++                </div>
++            </main>
++
++            <Toaster position="bottom-right" offset={56} />
+         </>
+     );
+ }
+diff --git a/resources/js/pages/publik/index.tsx b/resources/js/pages/publik/index.tsx
+new file mode 100644
+index 0000000..87320e7
+--- /dev/null
++++ b/resources/js/pages/publik/index.tsx
+@@ -0,0 +1,52 @@
++import { Head, Link } from '@inertiajs/react';
++import { buttonVariants } from '@/components/ui/button';
++import { cn } from '@/lib/utils';
++import { login, publik } from '@/routes';
++
++/**
++ * Public page (no login). Placeholder until the public path is designed and
++ * approved; Kominfo put it on hold for Tahap 1. It must only show data marked
++ * public, never aset or catatan.
++ */
++export default function Publik() {
++    return (
++        <>
++            <Head title="Data Publik" />
++            <div className="min-h-screen bg-background">
++                <header className="border-b border-border bg-card">
++                    <div className="mx-auto flex h-[75px] max-w-[1440px] items-center gap-4 px-4 lg:px-16">
++                        <Link
++                            href={publik().url}
++                            aria-label="Beranda publik"
++                            className="block size-10 shrink-0 rounded-xl bg-muted-foreground/50"
++                        />
++                        <span className="text-base font-semibold text-foreground">
++                            Data Publik Keuangan Daerah
++                        </span>
++                        <Link
++                            href={login().url}
++                            className={cn(
++                                buttonVariants({ variant: 'outline' }),
++                                'ml-auto h-11 rounded-lg px-4 text-sm font-semibold',
++                            )}
++                        >
++                            Masuk dengan akun
++                        </Link>
++                    </div>
++                </header>
++
++                <main className="mx-auto max-w-[1440px] px-4 py-7 lg:px-16">
++                    <div className="rounded-xl border border-border bg-card p-8 shadow-card">
++                        <h1 className="text-lg font-semibold">
++                            Halaman Publik
++                        </h1>
++                        <p className="mt-1 text-sm text-muted-foreground">
++                            Halaman ini segera hadir. Nantinya hanya menampilkan
++                            data yang dibuka untuk masyarakat umum.
++                        </p>
++                    </div>
++                </main>
++            </div>
++        </>
++    );
++}
+diff --git a/resources/js/pages/ringkasan/filter-strip.tsx b/resources/js/pages/ringkasan/filter-strip.tsx
+index 82f8b97..2f6a240 100644
+--- a/resources/js/pages/ringkasan/filter-strip.tsx
++++ b/resources/js/pages/ringkasan/filter-strip.tsx
+@@ -16,7 +16,10 @@ function Item({ label, value }: { label: string; value: string }) {
+     );
+ }
+ 
+-/** Admin-only header strip: upload shortcut plus the active filters. */
++/**
++ * Upload shortcut plus the active filters. Shown only to roles that may upload
++ * (Admin BKAD, Wilayah/OPD); the upload route itself is guarded on the server.
++ */
+ export function FilterStrip({
+     filters,
+ }: {
+diff --git a/resources/js/pages/ringkasan/index.tsx b/resources/js/pages/ringkasan/index.tsx
+index 25eb57e..6984639 100644
+--- a/resources/js/pages/ringkasan/index.tsx
++++ b/resources/js/pages/ringkasan/index.tsx
+@@ -1,19 +1,12 @@
+ import { Head } from '@inertiajs/react';
+-import {
+-    Landmark,
+-    FilePlus,
+-    MessageSquare,
+-    Plus,
+-    ReceiptText,
+-    Tag,
+-} from 'lucide-react';
++import { FilePlus, MessageSquare, Plus, Tag } from 'lucide-react';
+ import { toast } from 'sonner';
+ import { ProgressCard } from '@/components/dashboard/progress-card';
+ import { SectionCard } from '@/components/dashboard/section-card';
+ import { StatCard } from '@/components/dashboard/stat-card';
+ import { StatCardGroup } from '@/components/dashboard/stat-card-group';
+ import { Button } from '@/components/ui/button';
+-import { useRole } from '@/hooks/use-role';
++import { useCanUpload } from '@/hooks/use-role';
+ import AppLayout from '@/layouts/app-layout';
+ import { asetDaerah, pajakPbb, realisasiAnggaran } from '@/routes';
+ import type { RingkasanProps } from '@/types/ringkasan';
+@@ -37,7 +30,9 @@ function KomentarButton() {
+ 
+ export default function Ringkasan(props: Partial<RingkasanProps>) {
+     const data: RingkasanProps = { ...ringkasanMock, ...props };
+-    const role = useRole();
++    // Homepage 1 (Admin BKAD, Wilayah/OPD) has the upload strip;
++    // Homepage 2 (Pimpinan) is the same page without it.
++    const canUpload = useCanUpload();
+ 
+     return (
+         <>
+@@ -46,9 +41,7 @@ export default function Ringkasan(props: Partial<RingkasanProps>) {
+                 dataDate={data.dataDate}
+                 floatingAction={<KomentarButton />}
+             >
+-                {role === 'admin' ? (
+-                    <FilterStrip filters={data.filters} />
+-                ) : null}
++                {canUpload ? <FilterStrip filters={data.filters} /> : null}
+ 
+                 <StatCardGroup>
+                     <StatCard
+@@ -87,30 +80,6 @@ export default function Ringkasan(props: Partial<RingkasanProps>) {
+                     />
+                 </StatCardGroup>
+ 
+-                {/* Not in Figma yet: agree the final layout with the designer. */}
+-                <StatCardGroup className="xl:grid-cols-4">
+-                    <StatCard
+-                        title="Pajak Daerah"
+-                        icon={Landmark}
+-                        value={data.pajakDaerah.realisasi}
+-                        total={data.pajakDaerah.target}
+-                        footer={{
+-                            kind: 'percent',
+-                            value: data.pajakDaerah.persen,
+-                        }}
+-                    />
+-                    <StatCard
+-                        title="Sisa Piutang PBB"
+-                        icon={ReceiptText}
+-                        iconTone="danger"
+-                        value={data.sisaPiutangPbb}
+-                        footer={{
+-                            kind: 'caption',
+-                            text: 'Potensi penerimaan tersisa',
+-                        }}
+-                    />
+-                </StatCardGroup>
+-
+                 <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
+                     <SectionCard
+                         title="Progress Realisasi Anggaran"
+diff --git a/resources/js/pages/ringkasan/mock.ts b/resources/js/pages/ringkasan/mock.ts
+index 2427895..a8841cd 100644
+--- a/resources/js/pages/ringkasan/mock.ts
++++ b/resources/js/pages/ringkasan/mock.ts
+@@ -20,13 +20,6 @@ export const ringkasanMock: RingkasanProps = {
+     },
+     surplus: '117670000000.00',
+     nilaiAset: '8720000000000.00',
+-    // Not in Figma yet: placeholder numbers.
+-    pajakDaerah: {
+-        realisasi: '120500000000.00',
+-        target: '250000000000.00',
+-        persen: 48.2,
+-    },
+-    sisaPiutangPbb: '6440000000.00',
+     pbb: {
+         persenRealisasi: 75.69,
+         terealisasi: '20060000000.00',
+diff --git a/resources/js/types/auth.ts b/resources/js/types/auth.ts
+index 0771ded..478ba1e 100644
+--- a/resources/js/types/auth.ts
++++ b/resources/js/types/auth.ts
+@@ -1,8 +1,14 @@
++/** Roles that have an account (mirrors `App\Enums\Role`). */
+ export type Role = 'admin' | 'pimpinan' | 'wilayah';
+ 
++/** Choices in the login dropdown: the three roles plus Publik (no account). */
++export type LoginRole = Role | 'publik';
++
+ export type User = {
+     id: number;
+     name: string;
+-    email: string;
++    username: string;
+     role: Role;
++    /** Admin BKAD and Wilayah/OPD may upload; decided by the server. */
++    canUpload: boolean;
+ };
+diff --git a/resources/js/types/ringkasan.ts b/resources/js/types/ringkasan.ts
+index cad4ee4..63ad7e2 100644
+--- a/resources/js/types/ringkasan.ts
++++ b/resources/js/types/ringkasan.ts
+@@ -20,8 +20,6 @@ export type RingkasanProps = {
+     surplus: Money;
+     /** Nilai Aset Daerah, taken from the OPD-00 row, never summed. */
+     nilaiAset: Money;
+-    pajakDaerah: { realisasi: Money; target: Money; persen: number };
+-    sisaPiutangPbb: Money;
+     pbb: {
+         persenRealisasi: number;
+         terealisasi: Money;
+diff --git a/resources/views/app.blade.php b/resources/views/app.blade.php
+index 2cd1a3a..ff7e30c 100644
+--- a/resources/views/app.blade.php
++++ b/resources/views/app.blade.php
+@@ -7,7 +7,7 @@
+         <link rel="icon" href="/favicon.ico" sizes="any">
+ 
+         <link rel="preconnect" href="https://fonts.bunny.net">
+-        <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet">
++        <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800|inter:500|lato:400&display=swap" rel="stylesheet">
+ 
+         @viteReactRefresh
+         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
+diff --git a/routes/web.php b/routes/web.php
+index 0fce353..2482da4 100644
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -1,17 +1,37 @@
+ <?php
+ 
+-use App\Http\Controllers\Auth\DummyLoginController;
++use App\Http\Controllers\Auth\AuthenticatedSessionController;
+ use Illuminate\Support\Facades\Route;
+ 
+ Route::redirect('/', '/ringkasan')->name('home');
+ 
++// Login: role + username + password. "Publik" never posts here; the login
++// page sends public visitors straight to the `publik` route.
++Route::middleware('guest')->group(function () {
++    Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
++    Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
++});
++
++Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
++    ->middleware('auth')
++    ->name('logout');
++
++// Internal dashboard: login required for every page.
+ // Placeholder routes: backend owners swap these for real controllers.
+-Route::inertia('/ringkasan', 'ringkasan/index')->name('ringkasan');
+-Route::inertia('/realisasi-anggaran', 'realisasi-anggaran/index')->name('realisasi-anggaran');
+-Route::inertia('/pajak-pbb', 'pajak-pbb/index')->name('pajak-pbb');
+-Route::inertia('/aset-daerah', 'aset-daerah/index')->name('aset-daerah');
+-Route::inertia('/admin/impor', 'admin/impor/index')->name('admin.impor');
++Route::middleware(['auth', 'active'])->group(function () {
++    Route::inertia('/ringkasan', 'ringkasan/index')->name('ringkasan');
++    Route::inertia('/realisasi-anggaran', 'realisasi-anggaran/index')->name('realisasi-anggaran');
++    Route::inertia('/pajak-pbb', 'pajak-pbb/index')->name('pajak-pbb');
++    Route::inertia('/aset-daerah', 'aset-daerah/index')->name('aset-daerah');
++
++    // Upload: Admin BKAD and Wilayah/OPD only. Pimpinan → 403.
++    Route::middleware('role:admin,wilayah')->group(function () {
++        Route::inertia('/admin/impor', 'admin/impor/index')->name('admin.impor');
++    });
++});
+ 
+-// TEMPORARY dummy login (see DummyLoginController); replaced by `feat/auth-scope`.
+-Route::get('/login', [DummyLoginController::class, 'create'])->name('login');
+-Route::post('/login', [DummyLoginController::class, 'store'])->name('login.store');
++// Public page: no login, 60 requests per minute per IP (see AppServiceProvider).
++// Shows only data marked public; never aset or catatan.
++Route::middleware('throttle:publik')->group(function () {
++    Route::inertia('/publik', 'publik/index')->name('publik');
++});
+diff --git a/tests/Feature/Auth/DummyLoginTest.php b/tests/Feature/Auth/DummyLoginTest.php
+deleted file mode 100644
+index 2fc46f7..0000000
+--- a/tests/Feature/Auth/DummyLoginTest.php
++++ /dev/null
+@@ -1,32 +0,0 @@
+-<?php
+-
+-test('login page renders', function () {
+-    $this->get(route('login'))
+-        ->assertOk()
+-        ->assertInertia(fn ($page) => $page->component('auth/login'));
+-});
+-
+-test('empty submit returns Indonesian validation errors', function () {
+-    $this->from(route('login'))
+-        ->post(route('login.store'), [])
+-        ->assertRedirect(route('login'))
+-        ->assertSessionHasErrors([
+-            'email' => 'Email wajib diisi.',
+-            'password' => 'Kata sandi wajib diisi.',
+-        ]);
+-});
+-
+-test('invalid email format is rejected', function () {
+-    $this->post(route('login.store'), ['email' => 'bukan-email', 'password' => 'x'])
+-        ->assertSessionHasErrors(['email' => 'Format email tidak valid.']);
+-});
+-
+-test('wrong credentials show an error', function () {
+-    $this->post(route('login.store'), ['email' => 'a@b.test', 'password' => 'salah'])
+-        ->assertSessionHasErrors(['email' => 'Email atau kata sandi salah.']);
+-});
+-
+-test('dummy credentials redirect to ringkasan', function () {
+-    $this->post(route('login.store'), ['email' => 'a@b.test', 'password' => 'password'])
+-        ->assertRedirect(route('ringkasan'));
+-});
+diff --git a/tests/Feature/Auth/LoginTest.php b/tests/Feature/Auth/LoginTest.php
+new file mode 100644
+index 0000000..35c2b87
+--- /dev/null
++++ b/tests/Feature/Auth/LoginTest.php
+@@ -0,0 +1,132 @@
++<?php
++
++use App\Http\Requests\Auth\LoginRequest;
++use App\Models\User;
++
++test('login page renders for guests', function () {
++    $this->get(route('login'))
++        ->assertOk()
++        ->assertInertia(fn ($page) => $page->component('auth/login'));
++});
++
++test('logged-in users skip the login page', function () {
++    $this->actingAs(User::factory()->create())
++        ->get(route('login'))
++        ->assertRedirect(route('ringkasan'));
++});
++
++test('each role logs in with matching username and password', function (string $state) {
++    $user = User::factory()->{$state}()->create(['username' => 'pengguna.uji']);
++
++    $this->post(route('login.store'), [
++        'role' => $user->role->value,
++        'username' => 'pengguna.uji',
++        'password' => 'password',
++    ])->assertRedirect(route('ringkasan'));
++
++    $this->assertAuthenticatedAs($user);
++})->with(['admin', 'pimpinan', 'wilayah']);
++
++test('wrong password shows the generic error', function () {
++    User::factory()->admin()->create(['username' => 'admin']);
++
++    $this->post(route('login.store'), [
++        'role' => 'admin',
++        'username' => 'admin',
++        'password' => 'salah',
++    ])->assertSessionHasErrors(['username' => LoginRequest::FAILED]);
++
++    $this->assertGuest();
++});
++
++test('a correct password with the wrong role is rejected', function () {
++    User::factory()->wilayah()->create(['username' => 'opd.dinkes']);
++
++    $this->post(route('login.store'), [
++        'role' => 'admin',
++        'username' => 'opd.dinkes',
++        'password' => 'password',
++    ])->assertSessionHasErrors(['username' => LoginRequest::FAILED]);
++
++    $this->assertGuest();
++});
++
++test('inactive accounts cannot log in', function () {
++    User::factory()->admin()->inactive()->create(['username' => 'nonaktif']);
++
++    $this->post(route('login.store'), [
++        'role' => 'admin',
++        'username' => 'nonaktif',
++        'password' => 'password',
++    ])->assertSessionHasErrors(['username' => LoginRequest::FAILED]);
++
++    $this->assertGuest();
++});
++
++test('publik is not a login role', function () {
++    $this->post(route('login.store'), [
++        'role' => 'publik',
++        'username' => 'siapa',
++        'password' => 'password',
++    ])->assertSessionHasErrors(['role' => LoginRequest::FAILED]);
++
++    $this->assertGuest();
++});
++
++test('empty submit returns Indonesian validation errors', function () {
++    $this->from(route('login'))
++        ->post(route('login.store'), [])
++        ->assertRedirect(route('login'))
++        ->assertSessionHasErrors([
++            'role' => 'Pilih peran terlebih dahulu.',
++            'username' => 'Username wajib diisi.',
++            'password' => 'Kata sandi wajib diisi.',
++        ]);
++});
++
++test('script or path characters in the username are rejected before any query', function (string $username) {
++    $this->post(route('login.store'), [
++        'role' => 'admin',
++        'username' => $username,
++        'password' => 'password',
++    ])->assertSessionHasErrors(['username' => LoginRequest::FAILED]);
++
++    $this->assertGuest();
++})->with([
++    'script tag' => '<script>alert(1)</script>',
++    'sql' => "admin' OR '1'='1",
++    'path' => '../../etc/passwd',
++    'too long' => str_repeat('a', 51),
++]);
++
++test('too many failed attempts lock the username for a while', function () {
++    User::factory()->admin()->create(['username' => 'admin']);
++    $attempt = fn () => $this->post(route('login.store'), [
++        'role' => 'admin',
++        'username' => 'admin',
++        'password' => 'salah',
++    ]);
++
++    foreach (range(1, 5) as $i) {
++        $attempt();
++    }
++
++    $attempt()->assertSessionHasErrors('username');
++    expect(session('errors')->first('username'))->toContain('Terlalu banyak percobaan masuk');
++
++    // Even the right password is refused during the lockout.
++    $this->post(route('login.store'), [
++        'role' => 'admin',
++        'username' => 'admin',
++        'password' => 'password',
++    ]);
++    $this->assertGuest();
++});
++
++test('logout ends the session', function () {
++    $this->actingAs(User::factory()->create())
++        ->post(route('logout'))
++        ->assertRedirect(route('login'));
++
++    $this->assertGuest();
++});
+diff --git a/tests/Feature/PlaceholderPagesTest.php b/tests/Feature/PlaceholderPagesTest.php
+index 1be1e43..0ef6396 100644
+--- a/tests/Feature/PlaceholderPagesTest.php
++++ b/tests/Feature/PlaceholderPagesTest.php
+@@ -1,18 +1,50 @@
+ <?php
+ 
+-test('placeholder page renders its Inertia component', function (string $route, string $component) {
+-    $this->get(route($route))
+-        ->assertOk()
+-        ->assertInertia(fn ($page) => $page->component($component));
+-})->with([
++use App\Models\User;
++
++dataset('dashboard pages', [
+     'ringkasan' => ['ringkasan', 'ringkasan/index'],
+     'realisasi anggaran' => ['realisasi-anggaran', 'realisasi-anggaran/index'],
+     'pajak pbb' => ['pajak-pbb', 'pajak-pbb/index'],
+     'aset daerah' => ['aset-daerah', 'aset-daerah/index'],
+-    'impor data' => ['admin.impor', 'admin/impor/index'],
+ ]);
+ 
+-test('guest shares a null auth user', function () {
+-    $this->get(route('ringkasan'))
+-        ->assertInertia(fn ($page) => $page->where('auth.user', null));
++test('guests are sent to the login page', function (string $route) {
++    $this->get(route($route))->assertRedirect(route('login'));
++})->with([
++    'ringkasan' => 'ringkasan',
++    'realisasi anggaran' => 'realisasi-anggaran',
++    'pajak pbb' => 'pajak-pbb',
++    'aset daerah' => 'aset-daerah',
++    'impor data' => 'admin.impor',
++]);
++
++test('every role can open the dashboard pages', function (string $state, string $route, string $component) {
++    $this->actingAs(User::factory()->{$state}()->create())
++        ->get(route($route))
++        ->assertOk()
++        ->assertInertia(fn ($page) => $page->component($component));
++})->with(['admin', 'pimpinan', 'wilayah'])->with('dashboard pages');
++
++test('upload page is open to admin and wilayah', function (string $state) {
++    $this->actingAs(User::factory()->{$state}()->create())
++        ->get(route('admin.impor'))
++        ->assertOk()
++        ->assertInertia(fn ($page) => $page->component('admin/impor/index'));
++})->with(['admin', 'wilayah']);
++
++test('pimpinan cannot open the upload page', function () {
++    $this->actingAs(User::factory()->pimpinan()->create())
++        ->get(route('admin.impor'))
++        ->assertForbidden();
++});
++
++test('a deactivated account is logged out on its next request', function () {
++    $user = User::factory()->create();
++
++    $this->actingAs($user);
++    $user->update(['is_active' => false]);
++
++    $this->get(route('ringkasan'))->assertRedirect(route('login'));
++    $this->assertGuest();
+ });
+diff --git a/tests/Feature/PublikPageTest.php b/tests/Feature/PublikPageTest.php
+new file mode 100644
+index 0000000..a20d4b8
+--- /dev/null
++++ b/tests/Feature/PublikPageTest.php
+@@ -0,0 +1,19 @@
++<?php
++
++test('public page opens without login', function () {
++    $this->get(route('publik'))
++        ->assertOk()
++        ->assertInertia(fn ($page) => $page
++            ->component('publik/index')
++            ->where('auth.user', null));
++
++    $this->assertGuest();
++});
++
++test('public page allows 60 requests per minute per IP, then 429', function () {
++    foreach (range(1, 60) as $i) {
++        $this->get(route('publik'))->assertOk();
++    }
++
++    $this->get(route('publik'))->assertTooManyRequests();
++});
+diff --git a/tests/Feature/RingkasanPageTest.php b/tests/Feature/RingkasanPageTest.php
+index 63c17c0..3b2df9a 100644
+--- a/tests/Feature/RingkasanPageTest.php
++++ b/tests/Feature/RingkasanPageTest.php
+@@ -1,7 +1,19 @@
+ <?php
+ 
+-test('ringkasan renders the page component', function () {
+-    $this->get(route('ringkasan'))
++use App\Models\User;
++
++test('ringkasan shares the user role and upload permission', function (string $state, string $role, bool $canUpload) {
++    $this->actingAs(User::factory()->{$state}()->create())
++        ->get(route('ringkasan'))
+         ->assertOk()
+-        ->assertInertia(fn ($page) => $page->component('ringkasan/index'));
+-});
++        ->assertInertia(fn ($page) => $page
++            ->component('ringkasan/index')
++            ->where('auth.user.role', $role)
++            ->where('auth.user.canUpload', $canUpload)
++            ->missing('auth.user.password')
++            ->missing('auth.user.email'));
++})->with([
++    'admin: homepage 1 with upload' => ['admin', 'admin', true],
++    'wilayah: homepage 1 with upload' => ['wilayah', 'wilayah', true],
++    'pimpinan: homepage 2 without upload' => ['pimpinan', 'pimpinan', false],
++]);
