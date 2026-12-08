@@ -1,0 +1,3893 @@
+diff --git a/package.json b/package.json
+index a8edc51..c6aee66 100644
+--- a/package.json
++++ b/package.json
+@@ -25,6 +25,7 @@
+         "lucide-react": "^1.81.0",
+         "react": "^19.2.0",
+         "react-dom": "^19.2.0",
++        "recharts": "^3.11.3",
+         "shadcn": "^4.23.1",
+         "sonner": "^2.0.8",
+         "tailwind-merge": "^3.7.1",
+diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
+index ca98ebe..d8367fe 100644
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -50,6 +50,9 @@ importers:
+       react-dom:
+         specifier: ^19.2.0
+         version: 19.3.1(react@19.3.1)
++      recharts:
++        specifier: ^3.11.3
++        version: 3.11.3(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)
+       shadcn:
+         specifier: ^4.23.1
+         version: 4.23.1
+@@ -429,56 +432,48 @@ packages:
+     engines: {node: ^20.19.0 || >=22.12.0}
+     cpu: [arm64]
+     os: [linux]
+-    libc: [glibc]
+ 
+   '@oxc-transform-react/binding-linux-arm64-musl@0.156.0':
+     resolution: {integrity: sha512-5CMv/+/iJtZfhJlhVH3aLYzkUwKZpbQlofBXSAhhHqzjLrprTlgnJYis7GFf+rRZd08zjnbUbWANGVZ8jL6u2w==}
+     engines: {node: ^20.19.0 || >=22.12.0}
+     cpu: [arm64]
+     os: [linux]
+-    libc: [musl]
+ 
+   '@oxc-transform-react/binding-linux-ppc64-gnu@0.156.0':
+     resolution: {integrity: sha512-VYu7RQBQPUHdGDgQ6IS4WjHMB69u7yyIk7xDfipHWopcLnikMc4+Gp2YxIT5ffn/a6U216x6io7oaDJxRepamA==}
+     engines: {node: ^20.19.0 || >=22.12.0}
+     cpu: [ppc64]
+     os: [linux]
+-    libc: [glibc]
+ 
+   '@oxc-transform-react/binding-linux-riscv64-gnu@0.156.0':
+     resolution: {integrity: sha512-AW5XhjiB/W73vwn1dyMsSb/ceR9PGpl4ZojO/X/5lpqbzIB9wGcwLPciFb3pl2yQ1tLsXfBd0V/hg/Q+FxZeag==}
+     engines: {node: ^20.19.0 || >=22.12.0}
+     cpu: [riscv64]
+     os: [linux]
+-    libc: [glibc]
+ 
+   '@oxc-transform-react/binding-linux-riscv64-musl@0.156.0':
+     resolution: {integrity: sha512-bwLtY0g73vra6DFvR/Ec8lyySchTCaHDzkUuA58q2PxYY0GrhsveG+DbFPLdbEo96KiQieJVzW3FvAAFKV8vBA==}
+     engines: {node: ^20.19.0 || >=22.12.0}
+     cpu: [riscv64]
+     os: [linux]
+-    libc: [musl]
+ 
+   '@oxc-transform-react/binding-linux-s390x-gnu@0.156.0':
+     resolution: {integrity: sha512-W2MEasN4NqYw4kkTs5MdaZ8yFPGaslQFLZbNNUygyl26z8nk1zFq5d4gZjlyCmGkw+fB6CykjTy3Cjzowgwh8g==}
+     engines: {node: ^20.19.0 || >=22.12.0}
+     cpu: [s390x]
+     os: [linux]
+-    libc: [glibc]
+ 
+   '@oxc-transform-react/binding-linux-x64-gnu@0.156.0':
+     resolution: {integrity: sha512-+CfzH5OiKZjz/2TqVcgMhYaN0ruogou3T1+nycmG0WjptmDJ7BYHwHIYjfRaAI87beps4MgXltgMFLGkm2N/JQ==}
+     engines: {node: ^20.19.0 || >=22.12.0}
+     cpu: [x64]
+     os: [linux]
+-    libc: [glibc]
+ 
+   '@oxc-transform-react/binding-linux-x64-musl@0.156.0':
+     resolution: {integrity: sha512-3/tonoHWE0nqzkB9+4+X9ipAU325Yd8wCDUrqh0QpcEvs/RTl5VZ3i+PboYRmnu4jPDssh4Lg4pFsgkgBN89fw==}
+     engines: {node: ^20.19.0 || >=22.12.0}
+     cpu: [x64]
+     os: [linux]
+-    libc: [musl]
+ 
+   '@oxc-transform-react/binding-openharmony-arm64@0.156.0':
+     resolution: {integrity: sha512-yRo3fXeIJqTKs5AUUQrt4uOGGmlz1PqrgF2VrehrJFNBm/PHgKjXu7jjAPhu4c3z4UfFyVBHg4FArw3bMDQcLA==}
+@@ -551,56 +546,48 @@ packages:
+     engines: {node: ^20.19.0 || >=22.12.0}
+     cpu: [arm64]
+     os: [linux]
+-    libc: [glibc]
+ 
+   '@oxfmt/binding-linux-arm64-musl@0.79.0':
+     resolution: {integrity: sha512-gbVjFZYug0MEyqvuTAzXGNxFJmBqBO32o1Fud1lG8bGs6oVz48ZtNQyEcAzqrOwaaG+Sxtv4gVzcsfht9aqmkg==}
+     engines: {node: ^20.19.0 || >=22.12.0}
+     cpu: [arm64]
+     os: [linux]
+-    libc: [musl]
+ 
+   '@oxfmt/binding-linux-ppc64-gnu@0.79.0':
+     resolution: {integrity: sha512-0N0sD3vnllyuiNh1r6zKvNXWE/CakcPKJAespg7XE2+sfvxpz5Q1iFah8sF5aedsOmVvbZaOPZcSHVmMosT1fA==}
+     engines: {node: ^20.19.0 || >=22.12.0}
+     cpu: [ppc64]
+     os: [linux]
+-    libc: [glibc]
+ 
+   '@oxfmt/binding-linux-riscv64-gnu@0.79.0':
+     resolution: {integrity: sha512-YtjqUHolcX6cv0ZMZuKQCM4H0ae/okcowy0wGcPHJk4O+8zjy3TvNhzDQ1/KGCkMJO8Fwulm1JcPJsraVJ3p+w==}
+     engines: {node: ^20.19.0 || >=22.12.0}
+     cpu: [riscv64]
+     os: [linux]
+-    libc: [glibc]
+ 
+   '@oxfmt/binding-linux-riscv64-musl@0.79.0':
+     resolution: {integrity: sha512-H2gb9bEBr5tcdP5FU8JYTfgOavXDorWcAAlwci/zEKF2jzgh/oEr/SAw6aHB9n3FLEvnKvOh0A1fjku+vgYoUA==}
+     engines: {node: ^20.19.0 || >=22.12.0}
+     cpu: [riscv64]
+     os: [linux]
+-    libc: [musl]
+ 
+   '@oxfmt/binding-linux-s390x-gnu@0.79.0':
+     resolution: {integrity: sha512-aZUbyWW5dSOxT/u6suWc4S9GVDt7YPPNMKQon+z79M8dpXmosadcFHAb7jBhpU7Hdsd2GN6/y3nd0JFTsGddZw==}
+     engines: {node: ^20.19.0 || >=22.12.0}
+     cpu: [s390x]
+     os: [linux]
+-    libc: [glibc]
+ 
+   '@oxfmt/binding-linux-x64-gnu@0.79.0':
+     resolution: {integrity: sha512-5pW/ZHYfjjQ71gQR+EKzDz8ZzWIDHlTUtWtxVFNgZbKxVZnRxiSXVrllbjpJtx1q8VtSPZ+Lyg9BLny3yw+PTA==}
+     engines: {node: ^20.19.0 || >=22.12.0}
+     cpu: [x64]
+     os: [linux]
+-    libc: [glibc]
+ 
+   '@oxfmt/binding-linux-x64-musl@0.79.0':
+     resolution: {integrity: sha512-3IVUerTDB7Dvd90c1EurAzlVnlE9Azl7Wn8e33qX3wL/IqnslF+P7HvwkD+VeMbHxRtuw0EEBGSArZFXpUAZrQ==}
+     engines: {node: ^20.19.0 || >=22.12.0}
+     cpu: [x64]
+     os: [linux]
+-    libc: [musl]
+ 
+   '@oxfmt/binding-openharmony-arm64@0.79.0':
+     resolution: {integrity: sha512-C5QDgJBtu9+/2BQScoP7ynv54PLOqfoSqhRWwI0D0RPOwYD4tYj0TUdJbXMO1fNegL/5zJiSOxkq6II2xvttWg==}
+@@ -673,56 +660,48 @@ packages:
+     engines: {node: ^20.19.0 || >=22.12.0}
+     cpu: [arm64]
+     os: [linux]
+-    libc: [glibc]
+ 
+   '@oxlint/binding-linux-arm64-musl@1.94.0':
+     resolution: {integrity: sha512-7tCF4OV/bGDQ2xxgb+sDI97SpmmDrUII4JxTG553voJVA9cnkbXSGSXzo78Ax73BuhEOPoQc2Qi6VrfT0cDG2A==}
+     engines: {node: ^20.19.0 || >=22.12.0}
+     cpu: [arm64]
+     os: [linux]
+-    libc: [musl]
+ 
+   '@oxlint/binding-linux-ppc64-gnu@1.94.0':
+     resolution: {integrity: sha512-B5vUHE4wNisVEuaYxwFUn6tY+vw7A+9APxxqGKI+UmP3yKLpkhnt0qsaCrzjpX55F8rCRHBaTvIDdYo32NE36g==}
+     engines: {node: ^20.19.0 || >=22.12.0}
+     cpu: [ppc64]
+     os: [linux]
+-    libc: [glibc]
+ 
+   '@oxlint/binding-linux-riscv64-gnu@1.94.0':
+     resolution: {integrity: sha512-/U0b15+c4hTodo8YhEqDlQ6OjnGKvc8igjM/mh23ukqqCUBKiBCaxqUV8bcaofK9uZ+f8wCygkyXLS6LN25YSA==}
+     engines: {node: ^20.19.0 || >=22.12.0}
+     cpu: [riscv64]
+     os: [linux]
+-    libc: [glibc]
+ 
+   '@oxlint/binding-linux-riscv64-musl@1.94.0':
+     resolution: {integrity: sha512-ba94Vwl0qOnwXIXNDR33AEbLXuX++ckM74t+9Te7CiPSPAHivhOYyeEkUAicrvOEei1pxXkWggLbFeBFFBTuHA==}
+     engines: {node: ^20.19.0 || >=22.12.0}
+     cpu: [riscv64]
+     os: [linux]
+-    libc: [musl]
+ 
+   '@oxlint/binding-linux-s390x-gnu@1.94.0':
+     resolution: {integrity: sha512-GVwwwms3O8pdgbCiPavwq2vltyB4661GkDz6kJduZ0E5nsSJUDJ0svaP+ePYpuDVYi4+K1qhCKnWa/Ec8I4LUA==}
+     engines: {node: ^20.19.0 || >=22.12.0}
+     cpu: [s390x]
+     os: [linux]
+-    libc: [glibc]
+ 
+   '@oxlint/binding-linux-x64-gnu@1.94.0':
+     resolution: {integrity: sha512-iUfCFJN8ZIresSnpTfiIkhF3s8X+XA4I9KJ249QwR2QYTMwh0+pla1pj1xaFi+HtR9McjM4Jaemf70HzX7ilOQ==}
+     engines: {node: ^20.19.0 || >=22.12.0}
+     cpu: [x64]
+     os: [linux]
+-    libc: [glibc]
+ 
+   '@oxlint/binding-linux-x64-musl@1.94.0':
+     resolution: {integrity: sha512-RqWVeWpDACS4Oh0m21OBmy+CQ50CbbhuHFmNNPVS2P/4R3d188MjEuEuV7So82/tAM8UAT+UuMDtRDESd9NJ7g==}
+     engines: {node: ^20.19.0 || >=22.12.0}
+     cpu: [x64]
+     os: [linux]
+-    libc: [musl]
+ 
+   '@oxlint/binding-openharmony-arm64@1.94.0':
+     resolution: {integrity: sha512-K/2DHOUoypwYVqzxJMRPdMuBKjAetZEAsGPP7rHimd+2+5J1TxM+17pG8kw+ayH4+rqBXiPd+H9wgPcU+fF77A==}
+@@ -755,6 +734,20 @@ packages:
+   '@polka/url@1.0.0-next.29':
+     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
+ 
++  '@reduxjs/toolkit@2.16.0':
++    resolution: {integrity: sha512-MZAZNNvsNJrMttw/+rfBhay3+/zxPZNmuK/lFmahE+SAJTemxW643i+USptYg69guUohrtUu/4/XXbocOxVFIA==}
++    peerDependencies:
++      '@types/react': '*'
++      react: ^16.9.0 || ^17.0.0 || ^18 || ^19
++      react-redux: ^7.2.1 || ^8.1.3 || ^9.0.0
++    peerDependenciesMeta:
++      '@types/react':
++        optional: true
++      react:
++        optional: true
++      react-redux:
++        optional: true
++
+   '@rolldown/pluginutils@1.1.1':
+     resolution: {integrity: sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA==}
+ 
+@@ -762,7 +755,6 @@ packages:
+     resolution: {integrity: sha512-Dq1bqBdLaZ1Gb/l2e5/+o3B18+8TI9ANlA1SkejZqDgdU/jK/ThYaMPMJpVMMXy2uRHvGKbkz9vheVGdq3cJfA==}
+     cpu: [x64]
+     os: [linux]
+-    libc: [glibc]
+ 
+   '@rollup/rollup-win32-x64-msvc@4.9.5':
+     resolution: {integrity: sha512-1q+mykKE3Vot1kaFJIDoUFv5TuW+QQVaf2FmTT9krg86pQrGStOSJJ0Zil7CFagyxDuouTepzt5Y5TVzyajOdQ==}
+@@ -780,6 +772,12 @@ packages:
+     resolution: {integrity: sha512-tlqY9xq5ukxTUZBmoOp+m61cqwQD5pHJtFY3Mn8CA8ps6yghLH/Hw8UPdqg4OLmFW3IFlcXnQNmo/dh8HzXYIQ==}
+     engines: {node: '>=18'}
+ 
++  '@standard-schema/spec@1.1.0':
++    resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
++
++  '@standard-schema/utils@0.3.0':
++    resolution: {integrity: sha512-e7Mew686owMaPJVNNLs55PUvgz371nKgwsc4vxE49zsODpJEnxgxRo2y/OKrqueavXgZNMDVj3DdHFlaSAeU8g==}
++
+   '@tailwindcss/node@4.3.5':
+     resolution: {integrity: sha512-yT53FzV4ke0cr/BguDxhWMpm5MJu1O2muzk+tKw6lKHjODAsYArBbWwFbJiaksfzFv1tpkO9QHGzmfs1hJT66g==}
+ 
+@@ -818,28 +816,24 @@ packages:
+     engines: {node: '>= 20'}
+     cpu: [arm64]
+     os: [linux]
+-    libc: [glibc]
+ 
+   '@tailwindcss/oxide-linux-arm64-musl@4.3.5':
+     resolution: {integrity: sha512-H9lsvO4x9E4nE4Hi8h7NHHw0O/kcVSu+iOyFHNGdYzazGgDjFHZbE6S3hQ8kMcbNXSBlMdNi67LV5EVqtpaJtw==}
+     engines: {node: '>= 20'}
+     cpu: [arm64]
+     os: [linux]
+-    libc: [musl]
+ 
+   '@tailwindcss/oxide-linux-x64-gnu@4.3.5':
+     resolution: {integrity: sha512-4uxQvtBvPuIdl13WfUBj9xMZHH14PtHZ8OZdtLmdyDtG66sCa1t599NZT+jagkUzRtWhuul1qRZQ1nAJscXN5g==}
+     engines: {node: '>= 20'}
+     cpu: [x64]
+     os: [linux]
+-    libc: [glibc]
+ 
+   '@tailwindcss/oxide-linux-x64-musl@4.3.5':
+     resolution: {integrity: sha512-0JQAzs7jwbA7O6+z/adU+Jk3AXwsu3npAhtr5escXS7TqEqWcaDV7qHuI+0Vy/KQRuVGnLQREcSJWYauyV3oqg==}
+     engines: {node: '>= 20'}
+     cpu: [x64]
+     os: [linux]
+-    libc: [musl]
+ 
+   '@tailwindcss/oxide-wasm32-wasi@4.3.5':
+     resolution: {integrity: sha512-OJhFmlEfdzMr+avACdi40RPtnkW0B6hXyxL/8r+tnEHBWZji36CYRjEXrrvgBmaYsD3oEOBqwYFRKsYvzFe7Bw==}
+@@ -903,28 +897,24 @@ packages:
+     engines: {node: '>=16.20.0'}
+     cpu: [arm64]
+     os: [linux]
+-    libc: [glibc]
+ 
+   '@tsrs/linux-arm64-musl@7.1.0-beta.tsrs4':
+     resolution: {integrity: sha512-4RGERFCpPayJ74T2eA+ky3VdIS0r1BezKIclqGWRTx/RXnj9H/1NbtEt0aKhj3TrTMPDmInlPiCwRJUv7M9kFA==}
+     engines: {node: '>=16.20.0'}
+     cpu: [arm64]
+     os: [linux]
+-    libc: [musl]
+ 
+   '@tsrs/linux-x64-gnu@7.1.0-beta.tsrs4':
+     resolution: {integrity: sha512-YIqFRStXq5yURR+zYDwIKcV126KH+EibPMJ1ZbfT2ToJ0w5zmRUKV/A5z0kjmQu6A6wItLZxOzKjU1v+ad5blA==}
+     engines: {node: '>=16.20.0'}
+     cpu: [x64]
+     os: [linux]
+-    libc: [glibc]
+ 
+   '@tsrs/linux-x64-musl@7.1.0-beta.tsrs4':
+     resolution: {integrity: sha512-TQeiFbrxowI26YDaUojRfV7DhDKjXlPWtz9DopyGtufFoKsv2efIzUiEAA8IVw689nUoi0CVl0aWTWio49lWMg==}
+     engines: {node: '>=16.20.0'}
+     cpu: [x64]
+     os: [linux]
+-    libc: [musl]
+ 
+   '@tsrs/win32-arm64@7.1.0-beta.tsrs4':
+     resolution: {integrity: sha512-0YRK8h3vCTtJM7j+GpWByK8ehWMdHPCETLEAeQiW6Xy4wrrJJ2Fso/1FeF6gfi6LyCq1mZMfydn2OiDoJmAu1A==}
+@@ -944,6 +934,33 @@ packages:
+   '@types/chai@5.2.3':
+     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
+ 
++  '@types/d3-array@3.2.2':
++    resolution: {integrity: sha512-hOLWVbm7uRza0BYXpIIW5pxfrKe0W+D5lrFiAEYR+pb6w3N2SwSMaJbXdUfSEv+dT4MfHBLtn5js0LAWaO6otw==}
++
++  '@types/d3-color@3.1.3':
++    resolution: {integrity: sha512-iO90scth9WAbmgv7ogoq57O9YpKmFBbmoEoCHDB2xMBY0+/KVrqAaCDyCE16dUspeOvIxFFRI+0sEtqDqy2b4A==}
++
++  '@types/d3-ease@3.0.2':
++    resolution: {integrity: sha512-NcV1JjO5oDzoK26oMzbILE6HW7uVXOHLQvHshBUW4UMdZGfiY6v5BeQwh9a9tCzv+CeefZQHJt5SRgK154RtiA==}
++
++  '@types/d3-interpolate@3.0.4':
++    resolution: {integrity: sha512-mgLPETlrpVV1YRJIglr4Ez47g7Yxjl1lj7YKsiMCb27VJH9W8NVM6Bb9d8kkpG/uAQS5AmbA48q2IAolKKo1MA==}
++
++  '@types/d3-path@3.1.1':
++    resolution: {integrity: sha512-VMZBYyQvbGmWyWVea0EHs/BwLgxc+MKi1zLDCONksozI4YJMcTt8ZEuIR4Sb1MMTE8MMW49v0IwI5+b7RmfWlg==}
++
++  '@types/d3-scale@4.0.9':
++    resolution: {integrity: sha512-dLmtwB8zkAeO/juAMfnV+sItKjlsw2lKdZVVy6LRr0cBmegxSABiLEpGVmSJJ8O08i4+sGR6qQtb6WtuwJdvVw==}
++
++  '@types/d3-shape@3.2.0':
++    resolution: {integrity: sha512-kVd74ta9eof3eJOvbNd1vGKS/XERRyQbT26Og63hIsvDO84cjD5gEOhsXf26w3FSoNlPVz84DOFcKv/oou+fMw==}
++
++  '@types/d3-time@3.0.4':
++    resolution: {integrity: sha512-yuzZug1nkAAaBlBBikKZTgzCeA+k1uy4ZFwWANOfKw5z5LRhV0gNA7gNkKm7HoK+HRN0wX3EkxGk0fpbWhmB7g==}
++
++  '@types/d3-timer@3.0.2':
++    resolution: {integrity: sha512-Ps3T8E8dZDam6fUyNiMkekK3XUsaUEik+idO9/YjPtfj2qruF8tFBXS7XhtE4iIXBLxhmLjP3SXpLhVf21I9Lw==}
++
+   '@types/deep-eql@4.0.2':
+     resolution: {integrity: sha512-c9h9dVVMigMPc4bwTvC5dxqtqJZwQPePsWjPlpSOnojbor6pGqdk541lfA7AqFQr5pB1BRdq0juY9db81BwyFw==}
+ 
+@@ -961,6 +978,9 @@ packages:
+   '@types/react@19.3.3':
+     resolution: {integrity: sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog==}
+ 
++  '@types/use-sync-external-store@0.0.6':
++    resolution: {integrity: sha512-zFDAD+tlpf2r4asuHEj0XH6pY6i0g5NeAHPn+15wk3BV6JA69eERFXC1gyGThDkVa1zCyKr5jox1+2LbV/AMLg==}
++
+   '@types/validate-npm-package-name@4.0.2':
+     resolution: {integrity: sha512-lrpDziQipxCEeK5kWxvljWYhUvOiB2A9izZd9B2AFarYAkqZshb4lPbRs7zKEic6eGtH8V/2qJW+dPp9OtF6bw==}
+ 
+@@ -1104,28 +1124,24 @@ packages:
+     engines: {node: '>=20.0.0'}
+     cpu: [arm64]
+     os: [linux]
+-    libc: [glibc]
+ 
+   '@voidzero-dev/vite-plus-linux-arm64-musl@1.8.0':
+     resolution: {integrity: sha512-kSLxtRsOCRHGAbq3uWKPQj2elmJwZbS6jw5qUUWpkpK255aFNsA8e1FKQtWVvYgvEBeLpLoHHxt9CyRc7vEztg==}
+     engines: {node: '>=20.0.0'}
+     cpu: [arm64]
+     os: [linux]
+-    libc: [musl]
+ 
+   '@voidzero-dev/vite-plus-linux-x64-gnu@1.8.0':
+     resolution: {integrity: sha512-bqL6QDjez58vyM7ZZm8pZNJCFnBEJOEAD/kkIryhNC+drfXf6VKV5IFJRykwf+Rd2pGN5FYCg803B2KovIoICw==}
+     engines: {node: '>=20.0.0'}
+     cpu: [x64]
+     os: [linux]
+-    libc: [glibc]
+ 
+   '@voidzero-dev/vite-plus-linux-x64-musl@1.8.0':
+     resolution: {integrity: sha512-abU1t1ExqRkhT5A6u+Vpi/kHcsqwFahEDAm4uzBYTHBQ1/6xqatfZf4UtlrL0C68xrXfttPrGRZcfitv2TZqZA==}
+     engines: {node: '>=20.0.0'}
+     cpu: [x64]
+     os: [linux]
+-    libc: [musl]
+ 
+   '@voidzero-dev/vite-plus-win32-arm64-msvc@1.8.0':
+     resolution: {integrity: sha512-bDg0/4orrkNOsGK60a60CX78t2UYPH1ohMd5GIr8RP7CJ139TQaUtFYqlhWKCn8mDKMNa+OL/WaujIC1nOGIBQ==}
+@@ -1163,37 +1179,31 @@ packages:
+     resolution: {integrity: sha512-0OyIH53C0I1CbADHn9FSdCfX5qbpeLwJhmOVhonFJNYheybOnkSJ50qGMfTJIb8y5zrwqvLs7FVBvz6Fk8maZg==}
+     cpu: [arm]
+     os: [linux]
+-    libc: [glibc]
+ 
+   '@yuku-core/binding-linux-arm-musl@0.19.0':
+     resolution: {integrity: sha512-z/iPfkCOCSXE34VXNt0uP1ORSW+4mEa9b5CiJcWZeqZH08g49bFU/jRM2T04f+Wpw5mJ6HIzNBiojxeAbrHjeg==}
+     cpu: [arm]
+     os: [linux]
+-    libc: [musl]
+ 
+   '@yuku-core/binding-linux-arm64-gnu@0.19.0':
+     resolution: {integrity: sha512-jLNTi+gzaRwBJ+gwhCJ+rDb5dmx/8hEBx93UWd7hjMSqPTL1D1wvVSvXVAldV5kALvju7b0/m51EHEhs4+I1fA==}
+     cpu: [arm64]
+     os: [linux]
+-    libc: [glibc]
+ 
+   '@yuku-core/binding-linux-arm64-musl@0.19.0':
+     resolution: {integrity: sha512-YwyPIdW/rN2Fmv0MTFWi47FaB3F9g+2b+sJISyAw83Yd60RWH4T3Nx6XkAHHVN+uKJNBAd6So7/BVihSiFYvuQ==}
+     cpu: [arm64]
+     os: [linux]
+-    libc: [musl]
+ 
+   '@yuku-core/binding-linux-x64-gnu@0.19.0':
+     resolution: {integrity: sha512-/vskaAXVX3ESR43FiTdfiYS7z1b9uoQJwVQ/0RgUHgN2sWoAyCZs+aX4CgU7eKGIHTVfp9VFwv+c+2XchYiEtQ==}
+     cpu: [x64]
+     os: [linux]
+-    libc: [glibc]
+ 
+   '@yuku-core/binding-linux-x64-musl@0.19.0':
+     resolution: {integrity: sha512-FuXL5igeSKib9Rye02TdH+D6SQezTyGxIATMu1Qsn/QywrzwpGl35OLpS2C1x5vpGLeVE2XgiLd5mVPFHmIglQ==}
+     cpu: [x64]
+     os: [linux]
+-    libc: [musl]
+ 
+   '@yuku-core/binding-win32-arm64@0.19.0':
+     resolution: {integrity: sha512-YuJAe7zEKT1Xa7LuHlhGJpPnYQeVtvo0rZvNjJRqkH0hQGOw4C8QeP30Tg5VKGzZfo2x8CjhjEhKt4TmLwfmdg==}
+@@ -1381,6 +1391,50 @@ packages:
+   csstype@3.2.4:
+     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
+ 
++  d3-array@3.2.5:
++    resolution: {integrity: sha512-Th8qGXoBalmWsstpkuhmBuTsBQIFqYOJtjlBvNVvBfJ8E3uYusBUwUR8HU20U0qKKQkgCvKyR1YjiozWadk5QA==}
++    engines: {node: '>=12'}
++
++  d3-color@3.1.1:
++    resolution: {integrity: sha512-lfab8x0Bj0UO7SNsY8dZSbNIA6ipbkE3X0NG9nqjCu6CfCHZseuDnOSJY7hidKrjpP++i1M2qT+FlAdPKYRilA==}
++    engines: {node: '>=12'}
++
++  d3-ease@3.0.2:
++    resolution: {integrity: sha512-B5znKqRmKROAN4oHWQ50W/qisVjA9GXh2WMsVKdFVp4DxWmcrOsweqgUOUVsv5th96kwaZlokU6SlV4J3gak1w==}
++    engines: {node: '>=12'}
++
++  d3-format@3.1.3:
++    resolution: {integrity: sha512-+F+/49swqmGuQJmSKnVMIDH/QkEFV5li9QRj0xm/KhyAUBv099O5PrvpQFxBp24PYph17Mnvt9mjKQV0ii0nMA==}
++    engines: {node: '>=12'}
++
++  d3-interpolate@3.0.2:
++    resolution: {integrity: sha512-IRzGU62DtxhvsnSTWMQIdnoZ6gA+BCWwBon1EJI6SjoN595799b6z/QRBzXfFhE8iupUPp3042yBNo0STPqnzQ==}
++    engines: {node: '>=12'}
++
++  d3-path@3.1.1:
++    resolution: {integrity: sha512-jsbgV8zIT38ReB9O7X7gcLndTQRONSqNNd+oGIaTBdUug4r5jFmp0N6RY9R5GWbdUDucn0qoTGyfjapT4tDhcg==}
++    engines: {node: '>=12'}
++
++  d3-scale@4.0.3:
++    resolution: {integrity: sha512-66cWobCNzcMvlfoaDHCxuIv9TBUWG1BLOWdv9kHHFuCr1JdqAWPvTmsaEYDD5NRMyWZ5+7u0GqiCDfMXMqh3hg==}
++    engines: {node: '>=12'}
++
++  d3-shape@3.2.1:
++    resolution: {integrity: sha512-dm2o+lbKdzg9tY7GEag/dB9hcbodLfwkE/DkvqbELJXaMz0yKzWWhZqhbI7CKubukA7HnRyz0avdtvi7EPxPvw==}
++    engines: {node: '>=12'}
++
++  d3-time-format@4.1.1:
++    resolution: {integrity: sha512-22XaqjyCjpqgda20erhsOjGmC3vvYwTNYniKAd45W5UWLDF43moeOuV9qYpRqobIlsnK0UhnKZjUUJm3VgORUA==}
++    engines: {node: '>=12'}
++
++  d3-time@3.1.1:
++    resolution: {integrity: sha512-Ze7rjrhMzdeulh0/hjcfFj7XLAHOfowtEMfsoG6DU866HPynQNW7Wfen6hzXcqKTv8XzxvF6Hzr5XD6bMHr2ug==}
++    engines: {node: '>=12'}
++
++  d3-timer@3.0.2:
++    resolution: {integrity: sha512-1Il1aliroVSErrv5aulRBxAY+7+DnaoLIWGd1C6SsBTWDeobWiP/V69vwb8vT6abR1kKwaNe1196pmaQ1fK90A==}
++    engines: {node: '>=12'}
++
+   debounce-fn@4.0.0:
+     resolution: {integrity: sha512-8pYCQiL9Xdcg0UPSD3d+0KMlOjp+KGU5EPwYddgzQ7DATsg4fuUDjQtsYLmWjnk2obnNHgV3vE2Y4jejSOJVBQ==}
+     engines: {node: '>=10'}
+@@ -1394,6 +1448,9 @@ packages:
+       supports-color:
+         optional: true
+ 
++  decimal.js-light@2.5.1:
++    resolution: {integrity: sha512-qIMFpTMZmny+MMIitAB6D7iVPEorVw6YQRWkvarTkT4tBeSLLiHzcwj6q0MmYSFCiVpiqPJTJEYIrpcPzVEIvg==}
++
+   dedent@1.7.2:
+     resolution: {integrity: sha512-WzMx3mW98SN+zn3hgemf4OzdmyNhhhKz5Ay0pUfQiMQ3e1g+xmTJWp/pKdwKVXhdSkAEGIIzqeuWrL3mV/AXbA==}
+     peerDependencies:
+@@ -1489,6 +1546,9 @@ packages:
+   estree-walker@3.0.3:
+     resolution: {integrity: sha512-7RUKfXgSMMkzt6ZuXmqapOurLGPPfgj6l9uRZ7lRGolvk0y2yocc35LdcxKC5PQZdn2DMqioAQ2NoWcrTKmm6g==}
+ 
++  eventemitter3@5.0.4:
++    resolution: {integrity: sha512-mlsTRyGaPBjPedk6Bvw+aqbsXDtoAyAzm5MO7JgU+yVRyMQ5O8bD4Kcci7BS85f93veegeCPkL8R4GLClnjLFw==}
++
+   execa@5.1.1:
+     resolution: {integrity: sha512-8uSpZZocAZRBAPIEINJj3Lo9HyGitllczc27Eh5YYojjMFMn8yHMDMaUHE2Jqfq05D/wucwI4JGURyXt1vchyg==}
+     engines: {node: '>=10'}
+@@ -1596,6 +1656,9 @@ packages:
+     resolution: {integrity: sha512-hsBTNUqQTDwkWtcdYI2i06Y/nUBEsNEDJKjWdigLvegy8kDuJAS8uRlpkkcQpyEXL0Z/pjDy5HBmMjRCJ2gq+g==}
+     engines: {node: '>= 4'}
+ 
++  immer@11.2.14:
++    resolution: {integrity: sha512-Xujh/D+NWN1mM/eJb30ASOOTrI74DA6BV+SdkvfeIvHt8Pk70h0lP5l4LRIvBcEujxbw7LbVTFvcxgGg6pgvKA==}
++
+   indent-string@5.0.0:
+     resolution: {integrity: sha512-m6FAo/spmsW2Ab2fU35JTYwtOKa2yAwXSwgjSv1TJzh4Mh7mC3lzAOVLBprb72XsTrgkEIsl7YrFNAiDiRhIGg==}
+     engines: {node: '>=12'}
+@@ -1613,6 +1676,10 @@ packages:
+       react-devtools-core:
+         optional: true
+ 
++  internmap@2.0.3:
++    resolution: {integrity: sha512-5Hh7Y1wQbvY5ooGgPbDaL5iYLAPzMTUrjMulskHLH6wnv/A+1q5rgEaiuqEjB+oxGXIVZs1FF+R/KPN3ZSQYYg==}
++    engines: {node: '>=12'}
++
+   ip-address@10.7.6:
+     resolution: {integrity: sha512-00LYkM6byILa9eQIx6qoaXCM40xTLd56AZ4vyaPW3YTyb49VZYPo5xsiAq4tuQ54GH4R7gVdYScJ1B7B77PuTg==}
+     engines: {node: '>= 12'}
+@@ -1796,28 +1863,24 @@ packages:
+     engines: {node: '>= 12.0.0'}
+     cpu: [arm64]
+     os: [linux]
+-    libc: [glibc]
+ 
+   lightningcss-linux-arm64-musl@1.33.0:
+     resolution: {integrity: sha512-yiO5ROMuYQgXbC60yjZU5CYSFZGKXL0HFATXt9mHJn1+zW55oCtMI9NfcVhYLMFDL7gV7oBPon/EmMMGg2OvtQ==}
+     engines: {node: '>= 12.0.0'}
+     cpu: [arm64]
+     os: [linux]
+-    libc: [musl]
+ 
+   lightningcss-linux-x64-gnu@1.33.0:
+     resolution: {integrity: sha512-ar+Ju7LmcN0Jo4FpL4hpFybwNG9/3A/Br5KW2n2jyODg3MEZXaDYADdemoNS+BDNfMgKvylJLj4S5tyRActuAg==}
+     engines: {node: '>= 12.0.0'}
+     cpu: [x64]
+     os: [linux]
+-    libc: [glibc]
+ 
+   lightningcss-linux-x64-musl@1.33.0:
+     resolution: {integrity: sha512-RYiYbkokw0trfKqqzfF55lginwEPrD3OJDfTuJzFs1MK6iFnDenaz1fqLLtX4ITG3OktJQXOeTaw1awrBAlZPw==}
+     engines: {node: '>= 12.0.0'}
+     cpu: [x64]
+     os: [linux]
+-    libc: [musl]
+ 
+   lightningcss-win32-arm64-msvc@1.33.0:
+     resolution: {integrity: sha512-1K+MPfLSFVpphzpdbfkhlWk6wBrTObBzS2T6db10PNOZgR9GoVsAWzwNyuhUYYbTp23j+4RrncfujZ4uAzXvwA==}
+@@ -2078,6 +2141,18 @@ packages:
+     peerDependencies:
+       react: ^19.2.0
+ 
++  react-redux@9.3.1:
++    resolution: {integrity: sha512-vxMLT0lalUjbZPkoTepWyKAZbjIIFssNx/CEL9lTfwQBU6XpkGSmCNdcCIrkOBUgB68uftZMnbXVb6DwGnhRKQ==}
++    peerDependencies:
++      '@types/react': ^18.2.25 || ^19
++      react: ^18.0 || ^19
++      redux: ^5.0.0
++    peerDependenciesMeta:
++      '@types/react':
++        optional: true
++      redux:
++        optional: true
++
+   react@19.3.1:
+     resolution: {integrity: sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==}
+     engines: {node: '>=0.10.0'}
+@@ -2086,10 +2161,33 @@ packages:
+     resolution: {integrity: sha512-mFAyJq9vUbSTARLZUvAEf1z3YxlvAwswbmxMx2mPA/MSm4KmpwvwvhsH/NIrZhyOuwD60Lzyw2qh83uCbgTPYw==}
+     engines: {node: '>= 4'}
+ 
++  recharts@3.11.3:
++    resolution: {integrity: sha512-W/ofl60Bw7Catpq1RkAHqHTbYCddYj4zDno/ay4HOy4vYd3rvD+RmwFifNbs3XaU5s8Exbv2w5iLERBeCCrLeQ==}
++    engines: {node: '>=18'}
++    peerDependencies:
++      '@types/react': '*'
++      react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
++      react-dom: ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
++      react-is: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
++    peerDependenciesMeta:
++      '@types/react':
++        optional: true
++
++  redux-thunk@3.1.0:
++    resolution: {integrity: sha512-NW2r5T6ksUKXCabzhL9z+h206HQw/NJkcLm1GPImRQ8IzfXwRGqjVhKJGauHirT0DAuyy6hjdnMZaRoAcy0Klw==}
++    peerDependencies:
++      redux: ^5.0.0
++
++  redux@5.0.1:
++    resolution: {integrity: sha512-M9/ELqF6fy8FwmkpnF0S3YKOqMyoWJ4+CS5Efg2ct3oY9daQvd/Pc71FpGZsVsbl3Cpb+IIcjBDUnnyBdQbq4w==}
++
+   require-from-string@2.0.2:
+     resolution: {integrity: sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==}
+     engines: {node: '>=0.10.0'}
+ 
++  reselect@5.2.0:
++    resolution: {integrity: sha512-AgZ3UOZm3YndfrJ4OYjgrT7bmCm/1iqkjvEfH/oYjzh6PD2qw4QuT3jjnXIrpdt4MTpMXclMT3lXbmRY+XRakw==}
++
+   reselect@5.3.0:
+     resolution: {integrity: sha512-XGoLeRAVzUTcJ1qkxPQhDJyIZ5d6zzZD9nT7AEZOaaU9UbWclhycElmhO+VD5bFeLuzhPBaOV2oXC8uG35ZSpg==}
+ 
+@@ -2365,6 +2463,9 @@ packages:
+     resolution: {integrity: sha512-hVDIBwsRruT73PbK7uP5ebUt+ezEtCmzZz3F59BSr2F6OVFnJ/6h8liuvdLrQ88Xmnk6/+xGGuq+pG9WwTuy3A==}
+     engines: {node: ^20.17.0 || >=22.9.0}
+ 
++  victory-vendor@38.1.1:
++    resolution: {integrity: sha512-noEFohUwHCd21U8wbPsUqPk1K3w3N1XvdH9UNffEvI3gQdZb6JTKhILbCXLPRorGGubk0C6Da3yXbc2xUEWYgg==}
++
+   vite-plugin-full-reload@1.2.0:
+     resolution: {integrity: sha512-kz18NW79x0IHbxRSHm0jttP4zoO9P9gXh+n6UTwlNKnviTTEpOlum6oS9SmecrTtSr+muHEn5TUuC75UovQzcA==}
+ 
+@@ -3034,6 +3135,19 @@ snapshots:
+ 
+   '@polka/url@1.0.0-next.29': {}
+ 
++  '@reduxjs/toolkit@2.16.0(@types/react@19.3.3)(react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1))(react@19.3.1)':
++    dependencies:
++      '@standard-schema/spec': 1.1.0
++      '@standard-schema/utils': 0.3.0
++      immer: 11.2.14
++      redux: 5.0.1
++      redux-thunk: 3.1.0(redux@5.0.1)
++      reselect: 5.3.0
++    optionalDependencies:
++      '@types/react': 19.3.3
++      react: 19.3.1
++      react-redux: 9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1)
++
+   '@rolldown/pluginutils@1.1.1': {}
+ 
+   '@rollup/rollup-linux-x64-gnu@4.9.5':
+@@ -3074,6 +3188,10 @@ snapshots:
+ 
+   '@sindresorhus/merge-streams@4.0.0': {}
+ 
++  '@standard-schema/spec@1.1.0': {}
++
++  '@standard-schema/utils@0.3.0': {}
++
+   '@tailwindcss/node@4.3.5':
+     dependencies:
+       '@jridgewell/remapping': 2.3.5
+@@ -3194,6 +3312,30 @@ snapshots:
+       '@types/deep-eql': 4.0.2
+       assertion-error: 2.0.1
+ 
++  '@types/d3-array@3.2.2': {}
++
++  '@types/d3-color@3.1.3': {}
++
++  '@types/d3-ease@3.0.2': {}
++
++  '@types/d3-interpolate@3.0.4':
++    dependencies:
++      '@types/d3-color': 3.1.3
++
++  '@types/d3-path@3.1.1': {}
++
++  '@types/d3-scale@4.0.9':
++    dependencies:
++      '@types/d3-time': 3.0.4
++
++  '@types/d3-shape@3.2.0':
++    dependencies:
++      '@types/d3-path': 3.1.1
++
++  '@types/d3-time@3.0.4': {}
++
++  '@types/d3-timer@3.0.2': {}
++
+   '@types/deep-eql@4.0.2': {}
+ 
+   '@types/estree@1.0.11': {}
+@@ -3210,6 +3352,8 @@ snapshots:
+     dependencies:
+       csstype: 3.2.4
+ 
++  '@types/use-sync-external-store@0.0.6': {}
++
+   '@types/validate-npm-package-name@4.0.2': {}
+ 
+   '@vitejs/plugin-react@6.3.0(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@22.20.7)(jiti@2.7.0)(typescript@5.9.3))(oxc-transform-react@0.156.0)':
+@@ -3527,6 +3671,44 @@ snapshots:
+ 
+   csstype@3.2.4: {}
+ 
++  d3-array@3.2.5:
++    dependencies:
++      internmap: 2.0.3
++
++  d3-color@3.1.1: {}
++
++  d3-ease@3.0.2: {}
++
++  d3-format@3.1.3: {}
++
++  d3-interpolate@3.0.2:
++    dependencies:
++      d3-color: 3.1.1
++
++  d3-path@3.1.1: {}
++
++  d3-scale@4.0.3:
++    dependencies:
++      d3-array: 3.2.5
++      d3-format: 3.1.3
++      d3-interpolate: 3.0.2
++      d3-time: 3.1.1
++      d3-time-format: 4.1.1
++
++  d3-shape@3.2.1:
++    dependencies:
++      d3-path: 3.1.1
++
++  d3-time-format@4.1.1:
++    dependencies:
++      d3-time: 3.1.1
++
++  d3-time@3.1.1:
++    dependencies:
++      d3-array: 3.2.5
++
++  d3-timer@3.0.2: {}
++
+   debounce-fn@4.0.0:
+     dependencies:
+       mimic-fn: 3.1.0
+@@ -3535,6 +3717,8 @@ snapshots:
+     dependencies:
+       ms: 2.1.3
+ 
++  decimal.js-light@2.5.1: {}
++
+   dedent@1.7.2: {}
+ 
+   deepmerge@4.3.1: {}
+@@ -3598,6 +3782,8 @@ snapshots:
+     dependencies:
+       '@types/estree': 1.0.11
+ 
++  eventemitter3@5.0.4: {}
++
+   execa@5.1.1:
+     dependencies:
+       cross-spawn: 7.0.6
+@@ -3701,6 +3887,8 @@ snapshots:
+ 
+   ignore@5.3.2: {}
+ 
++  immer@11.2.14: {}
++
+   indent-string@5.0.0:
+     optional: true
+ 
+@@ -3739,6 +3927,8 @@ snapshots:
+       - utf-8-validate
+     optional: true
+ 
++  internmap@2.0.3: {}
++
+   ip-address@10.7.6: {}
+ 
+   is-docker@2.2.1: {}
+@@ -4136,6 +4326,15 @@ snapshots:
+       scheduler: 0.27.0
+     optional: true
+ 
++  react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1):
++    dependencies:
++      '@types/use-sync-external-store': 0.0.6
++      react: 19.3.1
++      use-sync-external-store: 1.7.0(react@19.3.1)
++    optionalDependencies:
++      '@types/react': 19.3.3
++      redux: 5.0.1
++
+   react@19.3.1: {}
+ 
+   recast@0.23.21:
+@@ -4146,8 +4345,36 @@ snapshots:
+       tiny-invariant: 1.3.3
+       tslib: 2.9.1
+ 
++  recharts@3.11.3(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1):
++    dependencies:
++      '@reduxjs/toolkit': 2.16.0(@types/react@19.3.3)(react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1))(react@19.3.1)
++      decimal.js-light: 2.5.1
++      es-toolkit: 1.53.2
++      eventemitter3: 5.0.4
++      immer: 11.2.14
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++      react-is: 17.0.2
++      react-redux: 9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1)
++      reselect: 5.2.0
++      tiny-invariant: 1.3.3
++      use-sync-external-store: 1.7.0(react@19.3.1)
++      victory-vendor: 38.1.1
++    optionalDependencies:
++      '@types/react': 19.3.3
++    transitivePeerDependencies:
++      - redux
++
++  redux-thunk@3.1.0(redux@5.0.1):
++    dependencies:
++      redux: 5.0.1
++
++  redux@5.0.1: {}
++
+   require-from-string@2.0.2: {}
+ 
++  reselect@5.2.0: {}
++
+   reselect@5.3.0: {}
+ 
+   restore-cursor@4.0.0:
+@@ -4407,6 +4634,23 @@ snapshots:
+ 
+   validate-npm-package-name@7.0.2: {}
+ 
++  victory-vendor@38.1.1:
++    dependencies:
++      '@types/d3-array': 3.2.2
++      '@types/d3-ease': 3.0.2
++      '@types/d3-interpolate': 3.0.4
++      '@types/d3-scale': 4.0.9
++      '@types/d3-shape': 3.2.0
++      '@types/d3-time': 3.0.4
++      '@types/d3-timer': 3.0.2
++      d3-array: 3.2.5
++      d3-ease: 3.0.2
++      d3-interpolate: 3.0.2
++      d3-scale: 4.0.3
++      d3-shape: 3.2.1
++      d3-time: 3.1.1
++      d3-timer: 3.0.2
++
+   vite-plugin-full-reload@1.2.0:
+     dependencies:
+       picocolors: 1.1.1
+diff --git a/resources/css/app.css b/resources/css/app.css
+index fea3753..3c80511 100644
+--- a/resources/css/app.css
++++ b/resources/css/app.css
+@@ -54,6 +54,15 @@
+     --color-chart-3: var(--chart-3);
+     --color-chart-4: var(--chart-4);
+     --color-chart-5: var(--chart-5);
++    --color-chart-blue: var(--chart-blue);
++    --color-chart-blue-strong: var(--chart-blue-strong);
++    --color-chart-green: var(--chart-green);
++    --color-chart-yellow: var(--chart-yellow);
++    --color-chart-red: var(--chart-red);
++    --color-chart-purple: var(--chart-purple);
++    --color-chart-pink: var(--chart-pink);
++    --color-panel: var(--panel);
++    --color-danger-light: var(--danger-light);
+ 
+     --radius-sm: calc(var(--radius) * 0.6);
+     --radius-md: calc(var(--radius) * 0.8);
+@@ -72,6 +81,8 @@
+     --foreground: #101828;
+     --card: #fdfdff;
+     --card-foreground: #101828;
++    /* Inner boxes inside a section card (tables, charts) */
++    --panel: #f8fafc;
+     --popover: #ffffff;
+     --popover-foreground: #101828;
+ 
+@@ -106,6 +117,8 @@
+     --danger: #b42318;
+     --danger-soft: #fee4e2;
+     --danger-tint: #fffbfa;
++    /* Lightest end of the kalurahan ranking colour scale */
++    --danger-light: #fecdca;
+     --destructive: #b42318;
+     --warning: #f5b800;
+     --warning-soft: #fff6d6;
+@@ -116,6 +129,15 @@
+     --chart-3: #f5b800;
+     --chart-4: #f97066;
+     --chart-5: #98a2b3;
++    /* Detail pages (Realisasi Anggaran, Aset Daerah, Pajak PBB) */
++    --chart-blue: #528bff;
++    --chart-blue-strong: #004eeb;
++    --chart-green: #3ccb7f;
++    --chart-yellow: #ffce56;
++    --chart-red: #f97066;
++    --chart-purple: #c965ff;
++    --chart-pink: #ff94e4;
++    --chart-grid: #eef1f6;
+ 
+     --radius: 0.75rem;
+ }
+diff --git a/resources/js/components/charts/bar-chart.tsx b/resources/js/components/charts/bar-chart.tsx
+new file mode 100644
+index 0000000..6ed27ba
+--- /dev/null
++++ b/resources/js/components/charts/bar-chart.tsx
+@@ -0,0 +1,200 @@
++import { useState } from 'react';
++import {
++    Bar,
++    CartesianGrid,
++    Cell,
++    BarChart as RechartsBarChart,
++    ResponsiveContainer,
++    Tooltip,
++    XAxis,
++    YAxis,
++} from 'recharts';
++import { cn } from '@/lib/utils';
++
++export type BarSeries = {
++    key: string;
++    label: string;
++    /** CSS colour, e.g. `var(--chart-blue)`. */
++    color: string;
++};
++
++type BarChartProps<T extends Record<string, unknown>> = {
++    data: T[];
++    /** Field holding the category label shown on the x axis. */
++    categoryKey: keyof T & string;
++    series: BarSeries[];
++    /** Formats tooltip values (and axis ticks unless `tickFormat` is set). */
++    format: (value: number) => string;
++    /** Formats axis ticks, e.g. shorter "Rp2 M" labels. */
++    tickFormat?: (value: number) => string;
++    /** Fixed axis range, e.g. `[0, 100]` for percentages. */
++    domain?: [number, number];
++    ticks?: number[];
++    /** Legend above the chart (for more than one series). */
++    legend?: boolean;
++    height?: number;
++    barSize?: number;
++    className?: string;
++};
++
++type TooltipEntry = { dataKey?: string | number; value?: number };
++
++function SeriesTooltip({
++    active,
++    label,
++    payload,
++    series,
++    format,
++}: {
++    active?: boolean;
++    label?: string | number;
++    payload?: TooltipEntry[];
++    series: BarSeries[];
++    format: (value: number) => string;
++}) {
++    if (!active || !payload?.length) {
++        return null;
++    }
++
++    return (
++        <div className="rounded-lg bg-popover px-4 py-3 text-sm shadow-lg">
++            <p className="mb-1.5 text-base font-medium text-foreground">
++                {label}
++            </p>
++            {payload.map((entry) => {
++                const item = series.find((s) => s.key === entry.dataKey);
++
++                return item ? (
++                    <p
++                        key={item.key}
++                        className="flex items-center gap-2 leading-6"
++                    >
++                        <span
++                            aria-hidden
++                            className="size-2.5 rounded-full"
++                            style={{ backgroundColor: item.color }}
++                        />
++                        <span className="w-24 text-muted-foreground">
++                            {item.label}
++                        </span>
++                        <span className="font-semibold text-foreground">
++                            {format(Number(entry.value))}
++                        </span>
++                    </p>
++                ) : null;
++            })}
++        </div>
++    );
++}
++
++/**
++ * Vertical bar chart with rounded tops. Hovering a category fades the
++ * others and shows its values.
++ */
++export function BarChart<T extends Record<string, unknown>>({
++    data,
++    categoryKey,
++    series,
++    format,
++    tickFormat = format,
++    domain,
++    ticks,
++    legend = false,
++    height = 260,
++    barSize = 44,
++    className,
++}: BarChartProps<T>) {
++    const [active, setActive] = useState<number | null>(null);
++
++    return (
++        <div className={cn('flex w-full flex-col', className)}>
++            {legend ? (
++                <ul className="mb-2 flex justify-center gap-8">
++                    {series.map((item) => (
++                        <li
++                            key={item.key}
++                            className="flex items-center gap-2 text-base text-foreground"
++                        >
++                            <span
++                                aria-hidden
++                                className="size-3.5 rounded-[3px]"
++                                style={{ backgroundColor: item.color }}
++                            />
++                            {item.label}
++                        </li>
++                    ))}
++                </ul>
++            ) : null}
++            <div style={{ height }}>
++                <ResponsiveContainer width="100%" height="100%">
++                    <RechartsBarChart
++                        data={data}
++                        barGap={6}
++                        margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
++                        onMouseMove={(state) =>
++                            setActive(
++                                state.isTooltipActive
++                                    ? Number(state.activeTooltipIndex)
++                                    : null,
++                            )
++                        }
++                        onMouseLeave={() => setActive(null)}
++                    >
++                        <CartesianGrid
++                            vertical={false}
++                            stroke="var(--chart-grid)"
++                        />
++                        <XAxis
++                            dataKey={categoryKey as string}
++                            axisLine={false}
++                            tickLine={false}
++                            interval={0}
++                            tickMargin={10}
++                            tick={{ fill: 'var(--subtle)', fontSize: 14 }}
++                        />
++                        <YAxis
++                            domain={domain}
++                            ticks={ticks}
++                            axisLine={false}
++                            tickLine={false}
++                            width={72}
++                            tickFormatter={(value: number) => tickFormat(value)}
++                            tick={{ fill: 'var(--placeholder)', fontSize: 14 }}
++                        />
++                        <Tooltip
++                            cursor={false}
++                            content={
++                                <SeriesTooltip
++                                    series={series}
++                                    format={format}
++                                />
++                            }
++                        />
++                        {series.map((item) => (
++                            <Bar
++                                key={item.key}
++                                dataKey={item.key}
++                                name={item.label}
++                                fill={item.color}
++                                barSize={barSize}
++                                radius={[6, 6, 6, 6]}
++                                isAnimationActive={false}
++                            >
++                                {data.map((row, index) => (
++                                    <Cell
++                                        key={String(row[categoryKey])}
++                                        fillOpacity={
++                                            active === null || active === index
++                                                ? 1
++                                                : 0.35
++                                        }
++                                    />
++                                ))}
++                            </Bar>
++                        ))}
++                    </RechartsBarChart>
++                </ResponsiveContainer>
++            </div>
++        </div>
++    );
++}
+diff --git a/resources/js/components/charts/donut-chart.tsx b/resources/js/components/charts/donut-chart.tsx
+new file mode 100644
+index 0000000..a58b60d
+--- /dev/null
++++ b/resources/js/components/charts/donut-chart.tsx
+@@ -0,0 +1,139 @@
++import { useState } from 'react';
++import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
++import { formatShare } from '@/lib/format';
++import { cn } from '@/lib/utils';
++
++export type DonutSlice = {
++    key: string;
++    label: string;
++    value: number;
++    /** CSS colour, e.g. `var(--chart-blue)`. */
++    color: string;
++};
++
++type DonutChartProps = {
++    slices: DonutSlice[];
++    title?: string;
++    /** Show the legend under the chart. */
++    legend?: boolean;
++    /** Legend order by slice key, when it differs from the drawing order. */
++    legendOrder?: string[];
++    /** Chart height in px. */
++    height?: number;
++    className?: string;
++};
++
++type TooltipPayload = {
++    payload?: { label: string; color: string; share: number };
++}[];
++
++/** "● PAD 29,3%" card shown while a slice is hovered. */
++function SliceTooltip({
++    active,
++    payload,
++}: {
++    active?: boolean;
++    payload?: TooltipPayload;
++}) {
++    const slice = payload?.[0]?.payload;
++
++    if (!active || !slice) {
++        return null;
++    }
++
++    return (
++        <div className="flex items-center gap-2 rounded-lg bg-popover px-3 py-2 text-sm shadow-lg">
++            <span
++                aria-hidden
++                className="size-2.5 rounded-full"
++                style={{ backgroundColor: slice.color }}
++            />
++            <span className="text-muted-foreground">{slice.label}</span>
++            <span className="font-semibold text-foreground">
++                {formatShare(slice.share)}
++            </span>
++        </div>
++    );
++}
++
++/**
++ * Donut chart drawn clockwise from 12 o'clock. Hovering a slice fades the
++ * others and shows its share of the total.
++ */
++export function DonutChart({
++    slices,
++    title,
++    legend = true,
++    legendOrder,
++    height = 280,
++    className,
++}: DonutChartProps) {
++    const [active, setActive] = useState<number | null>(null);
++    const total = slices.reduce((sum, slice) => sum + slice.value, 0);
++    const data = slices.map((slice) => ({
++        ...slice,
++        share: total > 0 ? (slice.value / total) * 100 : 0,
++    }));
++    const legendItems = legendOrder
++        ? legendOrder.flatMap((key) => data.filter((s) => s.key === key))
++        : data;
++
++    return (
++        <figure className={cn('flex flex-col items-center', className)}>
++            {title ? (
++                <figcaption className="text-base text-muted-foreground">
++                    {title}
++                </figcaption>
++            ) : null}
++            <div className="w-full" style={{ height }}>
++                <ResponsiveContainer width="100%" height="100%">
++                    <PieChart>
++                        <Pie
++                            data={data}
++                            dataKey="value"
++                            nameKey="label"
++                            innerRadius="50%"
++                            outerRadius="100%"
++                            startAngle={90}
++                            endAngle={-270}
++                            stroke="none"
++                            isAnimationActive={false}
++                            onMouseEnter={(_, index) => setActive(index)}
++                            onMouseLeave={() => setActive(null)}
++                        >
++                            {data.map((slice, index) => (
++                                <Cell
++                                    key={slice.key}
++                                    fill={slice.color}
++                                    fillOpacity={
++                                        active === null || active === index
++                                            ? 1
++                                            : 0.35
++                                    }
++                                />
++                            ))}
++                        </Pie>
++                        <Tooltip content={<SliceTooltip />} />
++                    </PieChart>
++                </ResponsiveContainer>
++            </div>
++            {legend ? (
++                <ul className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2">
++                    {legendItems.map((slice) => (
++                        <li
++                            key={slice.key}
++                            className="flex items-center gap-2 text-base text-foreground"
++                        >
++                            <span
++                                aria-hidden
++                                className="size-3 rounded-full"
++                                style={{ backgroundColor: slice.color }}
++                            />
++                            {slice.label}
++                        </li>
++                    ))}
++                </ul>
++            ) : null}
++        </figure>
++    );
++}
+diff --git a/resources/js/components/dashboard/data-table.tsx b/resources/js/components/dashboard/data-table.tsx
+new file mode 100644
+index 0000000..9fbf2ee
+--- /dev/null
++++ b/resources/js/components/dashboard/data-table.tsx
+@@ -0,0 +1,95 @@
++import type { ReactNode } from 'react';
++import { cn } from '@/lib/utils';
++
++export type Column<T> = {
++    key: string;
++    header: string;
++    align?: 'left' | 'center' | 'right';
++    cell: (row: T) => ReactNode;
++    className?: string;
++};
++
++type DataTableProps<T> = {
++    columns: Column<T>[];
++    rows: T[];
++    rowKey: (row: T) => string;
++    /** Optional "Total" row, one cell per column. */
++    footer?: ReactNode[];
++    caption?: string;
++    className?: string;
++};
++
++const alignClass = {
++    left: 'text-left',
++    center: 'text-center',
++    right: 'text-right',
++} as const;
++
++/** Plain table in the dashboard style: bold header, thin row lines, blue total row. */
++export function DataTable<T>({
++    columns,
++    rows,
++    rowKey,
++    footer,
++    caption,
++    className,
++}: DataTableProps<T>) {
++    return (
++        <table className={cn('w-full border-collapse text-base', className)}>
++            {caption ? <caption className="sr-only">{caption}</caption> : null}
++            <thead>
++                <tr className="border-b border-input">
++                    {columns.map((column) => (
++                        <th
++                            key={column.key}
++                            scope="col"
++                            className={cn(
++                                'pb-2 font-semibold text-foreground',
++                                alignClass[column.align ?? 'left'],
++                                column.className,
++                            )}
++                        >
++                            {column.header}
++                        </th>
++                    ))}
++                </tr>
++            </thead>
++            <tbody>
++                {rows.map((row) => (
++                    <tr key={rowKey(row)} className="border-b border-border">
++                        {columns.map((column) => (
++                            <td
++                                key={column.key}
++                                className={cn(
++                                    'py-2.5 text-foreground tabular-nums',
++                                    alignClass[column.align ?? 'left'],
++                                    column.className,
++                                )}
++                            >
++                                {column.cell(row)}
++                            </td>
++                        ))}
++                    </tr>
++                ))}
++            </tbody>
++            {footer ? (
++                <tfoot>
++                    <tr className="border-t-2 border-input">
++                        {footer.map((cell, index) => (
++                            <td
++                                key={columns[index]?.key ?? index}
++                                className={cn(
++                                    'pt-3 font-bold text-primary tabular-nums',
++                                    alignClass[columns[index]?.align ?? 'left'],
++                                    columns[index]?.className,
++                                )}
++                            >
++                                {cell}
++                            </td>
++                        ))}
++                    </tr>
++                </tfoot>
++            ) : null}
++        </table>
++    );
++}
+diff --git a/resources/js/components/dashboard/komentar-button.tsx b/resources/js/components/dashboard/komentar-button.tsx
+new file mode 100644
+index 0000000..e63b1fb
+--- /dev/null
++++ b/resources/js/components/dashboard/komentar-button.tsx
+@@ -0,0 +1,17 @@
++import { MessageSquare } from 'lucide-react';
++import { toast } from 'sonner';
++import { Button } from '@/components/ui/button';
++
++/** Floating Komentar trigger. Opens the Catatan panel once that feature lands. */
++export function KomentarButton() {
++    return (
++        <Button
++            type="button"
++            onClick={() => toast('Fitur Komentar segera hadir.')}
++            className="h-15 gap-3 rounded-lg px-7 text-lg font-semibold shadow-lg"
++        >
++            Komentar
++            <MessageSquare aria-hidden className="size-6" />
++        </Button>
++    );
++}
+diff --git a/resources/js/components/dashboard/panel.tsx b/resources/js/components/dashboard/panel.tsx
+new file mode 100644
+index 0000000..9d41af7
+--- /dev/null
++++ b/resources/js/components/dashboard/panel.tsx
+@@ -0,0 +1,15 @@
++import type { ComponentProps } from 'react';
++import { cn } from '@/lib/utils';
++
++/** Light grey bordered box inside a section card (holds a table or chart). */
++export function Panel({ className, ...props }: ComponentProps<'div'>) {
++    return (
++        <div
++            className={cn(
++                'rounded-xl border border-border bg-panel p-4',
++                className,
++            )}
++            {...props}
++        />
++    );
++}
+diff --git a/resources/js/components/dashboard/stat-card.tsx b/resources/js/components/dashboard/stat-card.tsx
+index dffa1a7..3154f05 100644
+--- a/resources/js/components/dashboard/stat-card.tsx
++++ b/resources/js/components/dashboard/stat-card.tsx
+@@ -1,11 +1,20 @@
+ import type { LucideIcon } from 'lucide-react';
+-import { formatPercent, formatRupiah } from '@/lib/format';
++import type { ReactNode } from 'react';
++import { formatPercent, formatRupiah, formatSignedPercent } from '@/lib/format';
+ import { cn } from '@/lib/utils';
+ import { toneBadge, toneText } from './tone';
+ import type { Tone } from './tone';
+ 
+ type StatCardFooter =
+-    | { kind: 'percent'; value: number; tone?: Tone }
++    | {
++          kind: 'percent';
++          value: number;
++          tone?: Tone;
++          /** Muted word after the percent ("46,77% terealisasi"). */
++          caption?: string;
++          /** Show the sign ("+3,20%"). */
++          signed?: boolean;
++      }
+     | { kind: 'caption'; text: string };
+ 
+ type StatRow = {
+@@ -22,11 +31,15 @@ type StatCardProps = {
+     iconTone?: Tone;
+     /** Main amount; formatted with `formatRupiah`. */
+     value?: number | string;
++    /** Main value that is not money (e.g. "42"); shown as is. */
++    valueText?: string;
+     /** Secondary "/ total" amount next to the value. */
+     total?: number | string;
+     footer?: StatCardFooter;
+     /** PBB variant: two value + caption rows instead of value + footer. */
+     rows?: [StatRow, StatRow];
++    /** Custom body instead of value + footer (e.g. a mini progress bar). */
++    children?: ReactNode;
+     className?: string;
+ };
+ 
+@@ -46,9 +59,11 @@ export function StatCard({
+     icon: Icon,
+     iconTone = 'primary',
+     value,
++    valueText,
+     total,
+     footer,
+     rows,
++    children,
+     className,
+ }: StatCardProps) {
+     return (
+@@ -70,7 +85,9 @@ export function StatCard({
+                 </span>
+             </div>
+ 
+-            {rows ? (
++            {children ? (
++                children
++            ) : rows ? (
+                 <div className="flex flex-col gap-2">
+                     <Row {...rows[0]} />
+                     <hr className="border-border" />
+@@ -80,7 +97,7 @@ export function StatCard({
+                 <>
+                     <div className="flex items-baseline gap-2">
+                         <span className="text-2xl leading-8 font-bold text-foreground">
+-                            {formatRupiah(value)}
++                            {valueText ?? formatRupiah(value)}
+                         </span>
+                         {total !== undefined ? (
+                             <span className="text-xs text-muted-foreground">
+@@ -92,13 +109,22 @@ export function StatCard({
+                         <>
+                             <hr className="border-border" />
+                             {footer.kind === 'percent' ? (
+-                                <p
+-                                    className={cn(
+-                                        'text-base font-semibold',
+-                                        toneText[footer.tone ?? 'primary'],
+-                                    )}
+-                                >
+-                                    {formatPercent(footer.value)}
++                                <p className="flex items-baseline gap-2">
++                                    <span
++                                        className={cn(
++                                            'text-base font-semibold',
++                                            toneText[footer.tone ?? 'primary'],
++                                        )}
++                                    >
++                                        {footer.signed
++                                            ? formatSignedPercent(footer.value)
++                                            : formatPercent(footer.value)}
++                                    </span>
++                                    {footer.caption ? (
++                                        <span className="text-sm text-muted-foreground">
++                                            {footer.caption}
++                                        </span>
++                                    ) : null}
+                                 </p>
+                             ) : (
+                                 <p className="text-sm text-muted-foreground">
+diff --git a/resources/js/lib/format.ts b/resources/js/lib/format.ts
+index bcb75db..844f98e 100644
+--- a/resources/js/lib/format.ts
++++ b/resources/js/lib/format.ts
+@@ -38,11 +38,15 @@ function decimal(value: number, maxDigits: number, minDigits = 0): string {
+  * formatRupiah(450000)                    // "Rp450.000"
+  * formatRupiah(0)                         // "Rp0"
+  * formatRupiah(117670000000, { signed })  // "+Rp117,67 M"
++ * formatRupiah(2600000000000, { compact }) // "Rp2,6 T" (chart axes)
+  * formatRupiah('abc')                     // "-"
+  */
+ export function formatRupiah(
+     value: Numeric,
+-    { signed = false }: { signed?: boolean } = {},
++    {
++        signed = false,
++        compact = false,
++    }: { signed?: boolean; compact?: boolean } = {},
+ ): string {
+     const amount = toNumber(value);
+ 
+@@ -58,6 +62,11 @@ export function formatRupiah(
+         return `${sign}Rp${decimal(abs, 0)}`;
+     }
+ 
++    if (compact) {
++        // Axis labels: at most one decimal, trailing zero dropped ("Rp2,6 T").
++        return `${sign}Rp${decimal(abs / unit.threshold, 1)}${unit.suffix}`;
++    }
++
+     // Whole units drop the decimals ("Rp420 M"), otherwise keep two ("Rp8,72 T").
+     const scaled = Math.round((abs / unit.threshold) * 100) / 100;
+     const digits = Number.isInteger(scaled) ? 0 : 2;
+@@ -76,6 +85,20 @@ export function formatPercent(value: Numeric, digits = 2): string {
+     return `${decimal(amount, digits, digits)}%`;
+ }
+ 
++/**
++ * Share or ranking percent with at most one decimal, trailing zero dropped.
++ * formatShare(24.7) // "24,7%"   formatShare(4) // "4%"
++ */
++export function formatShare(value: Numeric): string {
++    const amount = toNumber(value);
++
++    if (amount === null) {
++        return FALLBACK;
++    }
++
++    return `${decimal(amount, 1)}%`;
++}
++
+ /** Plain integer-style number with thousands separators. formatNumber(369734) // "369.734" */
+ export function formatNumber(value: Numeric, digits = 0): string {
+     const amount = toNumber(value);
+diff --git a/resources/js/pages/aset-daerah/index.tsx b/resources/js/pages/aset-daerah/index.tsx
+index 0a88586..349aa9f 100644
+--- a/resources/js/pages/aset-daerah/index.tsx
++++ b/resources/js/pages/aset-daerah/index.tsx
+@@ -1,17 +1,127 @@
+ import { Head } from '@inertiajs/react';
++import { ArrowDownRight, ArrowUpRight, PenTool } from 'lucide-react';
++import { KomentarButton } from '@/components/dashboard/komentar-button';
++import { Panel } from '@/components/dashboard/panel';
++import { ProgressBar } from '@/components/dashboard/progress-bar';
++import { StatCard } from '@/components/dashboard/stat-card';
++import { StatCardGroup } from '@/components/dashboard/stat-card-group';
+ import AppLayout from '@/layouts/app-layout';
++import { formatNumber, formatRupiah, formatSignedPercent } from '@/lib/format';
++import type { AsetDaerahProps } from '@/types/aset-daerah';
++import { KibSection } from './kib-section';
++import { asetDaerahMock } from './mock';
++import { MutasiSection } from './mutasi-section';
++import { OpdSection } from './opd-section';
++
++function FilterValue({ label, value }: { label: string; value: string }) {
++    return (
++        <div className="flex flex-col gap-2">
++            <span className="text-base text-foreground">{label}</span>
++            <span className="text-2xl leading-8 font-bold text-foreground">
++                {value}
++            </span>
++        </div>
++    );
++}
++
++export default function AsetDaerah(props: Partial<AsetDaerahProps>) {
++    const data: AsetDaerahProps = { ...asetDaerahMock, ...props };
+ 
+-export default function AsetDaerah() {
+     return (
+         <>
+             <Head title="Aset Daerah" />
+-            <AppLayout>
+-                <div className="rounded-xl border border-border bg-card p-8 shadow-card">
+-                    <h1 className="text-lg font-semibold">Aset Daerah</h1>
+-                    <p className="mt-1 text-sm text-muted-foreground">
+-                        Halaman ini segera hadir.
+-                    </p>
++            <AppLayout
++                dataDate={data.dataDate}
++                floatingAction={<KomentarButton />}
++            >
++                <div className="rounded-xl border border-border bg-card p-4 shadow-card">
++                    <Panel className="flex flex-wrap items-center gap-x-16 gap-y-6 lg:flex-nowrap">
++                        <FilterValue
++                            label="Tahun Anggaran"
++                            value={data.filters.tahun}
++                        />
++                        <FilterValue
++                            label="Kategori"
++                            value={data.filters.kategori}
++                        />
++                        <FilterValue
++                            label="Organisasi"
++                            value={data.filters.organisasi}
++                        />
++                        <div className="w-full max-w-[500px] lg:ml-auto">
++                            <p className="text-base text-foreground">
++                                Perubahan Nilai Aset
++                            </p>
++                            <div className="mt-2 mb-1.5 flex items-baseline justify-between text-sm">
++                                <span className="font-medium text-success-strong">
++                                    {formatSignedPercent(data.perubahanPersen)}
++                                </span>
++                                <span className="text-muted-foreground">
++                                    Saldo awal{' '}
++                                    <span className="font-semibold text-foreground">
++                                        {formatRupiah(data.mutasi.saldoAwal)}
++                                    </span>
++                                </span>
++                            </div>
++                            <ProgressBar
++                                value={data.perubahanBar}
++                                tone="primary"
++                                label="Perubahan nilai aset"
++                            />
++                            {/* Text copied from the Figma; to be confirmed (it mentions SPPT). */}
++                            <p className="mt-2 text-xs text-muted-foreground">
++                                Persentase jumlah SPPT berbeda dari persentase
++                                realisasi nominal.
++                            </p>
++                        </div>
++                    </Panel>
+                 </div>
++
++                <StatCardGroup>
++                    <StatCard
++                        title="Nilai Aset Akhir"
++                        icon={PenTool}
++                        value={data.mutasi.saldoAkhir}
++                        footer={{
++                            kind: 'percent',
++                            value: data.perubahanPersen,
++                            tone: 'success-strong',
++                            signed: true,
++                            caption: 'dari saldo awal',
++                        }}
++                    />
++                    <StatCard
++                        title="Penambahan Aset"
++                        icon={ArrowUpRight}
++                        iconTone="success"
++                        value={data.mutasi.penambahan}
++                        footer={{ kind: 'caption', text: 'Mutasi penambahan' }}
++                    />
++                    <StatCard
++                        title="Pengurangan Aset"
++                        icon={ArrowDownRight}
++                        iconTone="danger"
++                        value={data.mutasi.pengurangan}
++                        footer={{ kind: 'caption', text: 'Mutasi pengurangan' }}
++                    />
++                    <StatCard
++                        title="OPD Terdata"
++                        icon={PenTool}
++                        valueText={formatNumber(data.opdTerdata)}
++                        footer={{
++                            kind: 'caption',
++                            text: 'Organisasi pengelola',
++                        }}
++                    />
++                </StatCardGroup>
++
++                <KibSection kib={data.kib} />
++                <MutasiSection mutasi={data.mutasi} />
++                <OpdSection
++                    teratas={data.opdTeratas}
++                    semua={data.opd}
++                    total={data.mutasi}
++                />
+             </AppLayout>
+         </>
+     );
+diff --git a/resources/js/pages/aset-daerah/kib-section.tsx b/resources/js/pages/aset-daerah/kib-section.tsx
+new file mode 100644
+index 0000000..a066ce6
+--- /dev/null
++++ b/resources/js/pages/aset-daerah/kib-section.tsx
+@@ -0,0 +1,131 @@
++import { useState } from 'react';
++import { DonutChart } from '@/components/charts/donut-chart';
++import { Panel } from '@/components/dashboard/panel';
++import { SectionCard } from '@/components/dashboard/section-card';
++import { formatRupiah, formatShare } from '@/lib/format';
++import { cn } from '@/lib/utils';
++import type { KibCode, KibRow } from '@/types/aset-daerah';
++
++export const KIB_COLORS: Record<KibCode, string> = {
++    A: 'var(--chart-blue)',
++    B: 'var(--chart-red)',
++    C: 'var(--chart-yellow)',
++    D: 'var(--chart-green)',
++    E: 'var(--chart-purple)',
++    F: 'var(--chart-pink)',
++};
++
++type Urutan = 'kode' | 'tertinggi' | 'terendah';
++
++const TABS: { value: Urutan; label: string }[] = [
++    { value: 'kode', label: 'KIB A–F' },
++    { value: 'tertinggi', label: 'Tertinggi' },
++    { value: 'terendah', label: 'Terendah' },
++];
++
++/** KIB A–F sorts by code; Tertinggi/Terendah sort by share. */
++function sortKib(rows: KibRow[], urutan: Urutan): KibRow[] {
++    const copy = [...rows];
++
++    if (urutan === 'kode') {
++        return copy.sort((a, b) => a.kode.localeCompare(b.kode));
++    }
++
++    return copy.sort((a, b) =>
++        urutan === 'tertinggi' ? b.persen - a.persen : a.persen - b.persen,
++    );
++}
++
++export function KibSection({ kib }: { kib: KibRow[] }) {
++    const [urutan, setUrutan] = useState<Urutan>('kode');
++    const rows = sortKib(kib, urutan);
++
++    return (
++        <SectionCard
++            title="Distribusi Aset Berdasarkan KIB"
++            description="Proporsi nilai aset berdasarkan klasifikasi KIB A hingga KIB F untuk mengetahui komposisi aset daerah."
++        >
++            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,550px)_1fr]">
++                <Panel className="flex items-center justify-center">
++                    <DonutChart
++                        legend={false}
++                        height={310}
++                        className="w-full max-w-[310px]"
++                        slices={[...kib]
++                            .sort((a, b) => a.kode.localeCompare(b.kode))
++                            .map((row) => ({
++                                key: row.kode,
++                                label: `KIB ${row.kode} ${row.nama}`,
++                                value: Number(row.nilai),
++                                color: KIB_COLORS[row.kode],
++                            }))}
++                    />
++                </Panel>
++
++                <Panel>
++                    <div
++                        role="tablist"
++                        aria-label="Urutan KIB"
++                        className="mb-2 flex justify-center gap-14"
++                    >
++                        {TABS.map((tab) => (
++                            <button
++                                key={tab.value}
++                                type="button"
++                                role="tab"
++                                aria-selected={urutan === tab.value}
++                                onClick={() => setUrutan(tab.value)}
++                                className={cn(
++                                    'rounded px-1 py-1 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
++                                    urutan === tab.value
++                                        ? 'font-semibold text-foreground underline decoration-2 underline-offset-6'
++                                        : 'text-muted-foreground hover:text-foreground',
++                                )}
++                            >
++                                {tab.label}
++                            </button>
++                        ))}
++                    </div>
++
++                    <table className="w-full text-base">
++                        <caption className="sr-only">
++                            Distribusi aset per KIB
++                        </caption>
++                        <tbody>
++                            {rows.map((row) => (
++                                <tr
++                                    key={row.kode}
++                                    className="border-b border-border last:border-0"
++                                >
++                                    <th
++                                        scope="row"
++                                        className="w-20 py-2.5 text-left font-medium whitespace-nowrap"
++                                    >
++                                        <span className="flex items-center gap-2.5">
++                                            <span
++                                                aria-hidden
++                                                className="size-3 rounded-full"
++                                                style={{
++                                                    backgroundColor:
++                                                        KIB_COLORS[row.kode],
++                                                }}
++                                            />
++                                            KIB {row.kode}
++                                        </span>
++                                    </th>
++                                    <td className="py-2.5 pl-4">{row.nama}</td>
++                                    <td className="py-2.5 text-center font-medium tabular-nums">
++                                        {formatShare(row.persen)}
++                                    </td>
++                                    <td className="py-2.5 text-right font-semibold tabular-nums">
++                                        {formatRupiah(row.nilai)}
++                                    </td>
++                                </tr>
++                            ))}
++                        </tbody>
++                    </table>
++                </Panel>
++            </div>
++        </SectionCard>
++    );
++}
+diff --git a/resources/js/pages/aset-daerah/mock.ts b/resources/js/pages/aset-daerah/mock.ts
+new file mode 100644
+index 0000000..a80a13b
+--- /dev/null
++++ b/resources/js/pages/aset-daerah/mock.ts
+@@ -0,0 +1,169 @@
++import type {
++    AsetDaerahProps,
++    MutasiValues,
++    OpdAsetRow,
++} from '@/types/aset-daerah';
++
++/** Rupiah in billions (miliar) → DECIMAL string, to keep the dummy data readable. */
++const m = (miliar: number) => (miliar * 1e9).toFixed(2);
++
++function mutasi(
++    awal: number,
++    tambah: number,
++    kurang: number,
++    sesuai = 0,
++): MutasiValues {
++    return {
++        saldoAwal: m(awal),
++        penyesuaian: m(sesuai),
++        penambahan: m(tambah),
++        pengurangan: m(kurang),
++        saldoAkhir: m(awal + sesuai + tambah - kurang),
++    };
++}
++
++/**
++ * Placeholder sub-rows: what the rows under an OPD really are (sub-unit,
++ * UPT, or KIB) is still to be confirmed.
++ */
++function withChildren(
++    kode: string,
++    nama: string,
++    values: [number, number, number],
++    children: [string, number][],
++): OpdAsetRow {
++    const [awal, tambah, kurang] = values;
++
++    return {
++        kode,
++        nama,
++        ...mutasi(awal, tambah, kurang),
++        children: children.map(([childName, share], index) => ({
++            kode: `${kode}.${index + 1}`,
++            nama: childName,
++            ...mutasi(awal * share, tambah * share, kurang * share),
++        })),
++    };
++}
++
++const PUPR = withChildren(
++    '1.03',
++    'Dinas PUPR',
++    [1580, 105, 55],
++    [
++        ['Bidang Bina Marga', 0.6],
++        ['Bidang Sumber Daya Air', 0.4],
++    ],
++);
++const PENDIDIKAN = withChildren(
++    '1.01',
++    'Dinas Pendidikan',
++    [1380, 75, 35],
++    [
++        ['Bidang Pendidikan Dasar', 0.7],
++        ['Bidang PAUD dan Pendidikan Nonformal', 0.3],
++    ],
++);
++const SETDA = withChildren(
++    '4.01',
++    'Sekretariat Daerah',
++    [950, 45, 15],
++    [
++        ['Bagian Umum', 0.55],
++        ['Bagian Perekonomian', 0.45],
++    ],
++);
++const KESEHATAN = withChildren(
++    '1.02',
++    'Dinas Kesehatan',
++    [740, 35, 15],
++    [
++        ['Puskesmas', 0.65],
++        ['Laboratorium Kesehatan Daerah', 0.35],
++    ],
++);
++const PERHUBUNGAN = withChildren(
++    '2.15',
++    'Dinas Perhubungan',
++    [520, 30, 10],
++    [
++        ['Bidang Lalu Lintas', 0.5],
++        ['Terminal', 0.5],
++    ],
++);
++
++/** Dummy data from the Figma, used until the controller returns real props. */
++export const asetDaerahMock: AsetDaerahProps = {
++    dataDate: '27 November 2026',
++    filters: {
++        tahun: '2026',
++        kategori: 'Intra + Ekstra',
++        organisasi: 'Semua OPD',
++    },
++    perubahanPersen: 3.2,
++    perubahanBar: 61,
++    // Kabupaten totals (OPD-00 row): 8.450 + 35 + 420 − 185 = 8.720 miliar.
++    mutasi: mutasi(8450, 420, 185, 35),
++    opdTerdata: 42,
++    kib: [
++        { kode: 'A', nama: 'Tanah', nilai: m(2153.84), persen: 24.7 },
++        {
++            kode: 'B',
++            nama: 'Peralatan dan Mesin',
++            nilai: m(1447.52),
++            persen: 16.6,
++        },
++        {
++            kode: 'C',
++            nama: 'Gedung dan Bangunan',
++            nilai: m(2302.08),
++            persen: 26.4,
++        },
++        {
++            kode: 'D',
++            nama: 'Jalan, Irigasi, Jaringan',
++            nilai: m(2101.52),
++            persen: 24.1,
++        },
++        { kode: 'E', nama: 'Aset Tetap Lainnya', nilai: m(348.8), persen: 4 },
++        {
++            kode: 'F',
++            nama: 'Konstruksi dalam Pengerjaan',
++            nilai: m(366.24),
++            persen: 4.2,
++        },
++    ],
++    opdTeratas: [
++        PUPR,
++        PENDIDIKAN,
++        SETDA,
++        KESEHATAN,
++        PERHUBUNGAN,
++        { kode: 'lainnya', nama: 'OPD Lainnya', ...mutasi(3280, 130, 55) },
++    ],
++    opd: [
++        PUPR,
++        PENDIDIKAN,
++        SETDA,
++        KESEHATAN,
++        PERHUBUNGAN,
++        withChildren(
++            '3.27',
++            'Dinas Pertanian dan Pangan',
++            [410, 22, 9],
++            [
++                ['Bidang Tanaman Pangan', 0.6],
++                ['Balai Benih', 0.4],
++            ],
++        ),
++        withChildren(
++            '2.11',
++            'Dinas Lingkungan Hidup',
++            [365, 18, 7],
++            [
++                ['Bidang Persampahan', 0.7],
++                ['UPT Laboratorium Lingkungan', 0.3],
++            ],
++        ),
++    ],
++};
+diff --git a/resources/js/pages/aset-daerah/mutasi-section.tsx b/resources/js/pages/aset-daerah/mutasi-section.tsx
+new file mode 100644
+index 0000000..a6aec44
+--- /dev/null
++++ b/resources/js/pages/aset-daerah/mutasi-section.tsx
+@@ -0,0 +1,113 @@
++import { BarChart } from '@/components/charts/bar-chart';
++import { Panel } from '@/components/dashboard/panel';
++import { SectionCard } from '@/components/dashboard/section-card';
++import { formatRupiah } from '@/lib/format';
++import { cn } from '@/lib/utils';
++import type { MutasiValues } from '@/types/aset-daerah';
++
++function Line({
++    label,
++    value,
++    className,
++}: {
++    label: string;
++    value: string;
++    className?: string;
++}) {
++    return (
++        <div className="flex items-center justify-between py-2">
++            <dt className="text-base text-foreground">{label}</dt>
++            <dd
++                className={cn(
++                    'text-base font-semibold tabular-nums',
++                    className,
++                )}
++            >
++                {value}
++            </dd>
++        </div>
++    );
++}
++
++export function MutasiSection({ mutasi }: { mutasi: MutasiValues }) {
++    const bars = [
++        { label: 'Saldo Awal', nilai: Number(mutasi.saldoAwal) },
++        { label: 'Penyesuaian', nilai: Number(mutasi.penyesuaian) },
++        { label: 'Penambahan', nilai: Number(mutasi.penambahan) },
++        { label: 'Pengurangan', nilai: Number(mutasi.pengurangan) },
++        { label: 'Saldo Akhir', nilai: Number(mutasi.saldoAkhir) },
++    ];
++
++    return (
++        <SectionCard
++            title="Mutasi Aset Daerah"
++            description="Perubahan nilai aset selama periode pelaporan berdasarkan saldo awal, penambahan, pengurangan, dan saldo akhir aset daerah."
++        >
++            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,690px)_1fr]">
++                <Panel className="py-5">
++                    <BarChart
++                        data={bars}
++                        categoryKey="label"
++                        series={[
++                            {
++                                key: 'nilai',
++                                label: 'Nilai',
++                                color: 'var(--chart-green)',
++                            },
++                        ]}
++                        format={(value) => formatRupiah(value)}
++                        tickFormat={(value) =>
++                            formatRupiah(value, { compact: true })
++                        }
++                        height={280}
++                        barSize={72}
++                    />
++                </Panel>
++
++                <Panel className="flex flex-col">
++                    <h3 className="mb-2 text-center text-base text-foreground">
++                        Ringkasan komposisi
++                    </h3>
++                    <dl>
++                        <Line
++                            label="Saldo Awal"
++                            value={formatRupiah(mutasi.saldoAwal)}
++                        />
++                        <Line
++                            label="Penyesuaian"
++                            value={formatRupiah(mutasi.penyesuaian, {
++                                signed: true,
++                            })}
++                        />
++                        <Line
++                            label="Penambahan"
++                            value={formatRupiah(mutasi.penambahan, {
++                                signed: true,
++                            })}
++                            className="text-success-strong"
++                        />
++                        <Line
++                            label="Pengurangan"
++                            value={`−${formatRupiah(mutasi.pengurangan)}`}
++                            className="text-danger"
++                        />
++                        <div className="mt-2 border-t border-input pt-1">
++                            <div className="flex items-center justify-between py-2">
++                                <dt className="text-base font-semibold text-foreground">
++                                    Saldo Akhir
++                                </dt>
++                                <dd className="text-base font-semibold tabular-nums">
++                                    {formatRupiah(mutasi.saldoAkhir)}
++                                </dd>
++                            </div>
++                        </div>
++                    </dl>
++                    <p className="mt-auto pt-3 text-xs text-muted-foreground">
++                        Saldo akhir = saldo awal + penyesuaian + penambahan −
++                        pengurangan.
++                    </p>
++                </Panel>
++            </div>
++        </SectionCard>
++    );
++}
+diff --git a/resources/js/pages/aset-daerah/opd-section.tsx b/resources/js/pages/aset-daerah/opd-section.tsx
+new file mode 100644
+index 0000000..de7820d
+--- /dev/null
++++ b/resources/js/pages/aset-daerah/opd-section.tsx
+@@ -0,0 +1,228 @@
++import { ChevronDown, ChevronRight } from 'lucide-react';
++import { Fragment, useState } from 'react';
++import { DataTable } from '@/components/dashboard/data-table';
++import type { Column } from '@/components/dashboard/data-table';
++import { Panel } from '@/components/dashboard/panel';
++import { ProgressBar } from '@/components/dashboard/progress-bar';
++import { SectionCard } from '@/components/dashboard/section-card';
++import { formatRupiah } from '@/lib/format';
++import { cn } from '@/lib/utils';
++import type { MutasiValues, OpdAsetRow } from '@/types/aset-daerah';
++
++const summaryColumns: Column<OpdAsetRow>[] = [
++    { key: 'nama', header: 'OPD', cell: (row) => row.nama },
++    {
++        key: 'awal',
++        header: 'Saldo Awal',
++        align: 'right',
++        cell: (row) => formatRupiah(row.saldoAwal),
++    },
++    {
++        key: 'tambah',
++        header: 'Penambahan',
++        align: 'right',
++        cell: (row) => formatRupiah(row.penambahan),
++    },
++    {
++        key: 'kurang',
++        header: 'Pengurangan',
++        align: 'right',
++        cell: (row) => formatRupiah(row.pengurangan),
++    },
++    {
++        key: 'akhir',
++        header: 'Saldo Akhir',
++        align: 'right',
++        cell: (row) => (
++            <span className="font-semibold">
++                {formatRupiah(row.saldoAkhir)}
++            </span>
++        ),
++    },
++];
++
++function ValueCells({ row, indent }: { row: MutasiValues; indent?: boolean }) {
++    const cell = cn('py-3 tabular-nums', indent ? 'pl-2' : undefined);
++
++    return (
++        <>
++            <td className={cn(cell, 'text-center')}>
++                {formatRupiah(row.saldoAwal)}
++            </td>
++            <td className={cn(cell, 'text-center')}>
++                {formatRupiah(row.penambahan)}
++            </td>
++            <td className={cn(cell, 'text-center')}>
++                {formatRupiah(row.pengurangan)}
++            </td>
++            <td className={cn(cell, 'text-right font-semibold')}>
++                {formatRupiah(row.saldoAkhir)}
++            </td>
++        </>
++    );
++}
++
++/** Every OPD; click a row to show the rows under it. */
++function OpdTree({ rows }: { rows: OpdAsetRow[] }) {
++    const [open, setOpen] = useState<Set<string>>(
++        () => new Set(rows[0] ? [rows[0].kode] : []),
++    );
++
++    const toggle = (kode: string) =>
++        setOpen((current) => {
++            const next = new Set(current);
++
++            if (next.has(kode)) {
++                next.delete(kode);
++            } else {
++                next.add(kode);
++            }
++
++            return next;
++        });
++
++    return (
++        <table className="w-full border-collapse text-base">
++            <caption className="sr-only">Mutasi aset per OPD</caption>
++            <thead>
++                <tr className="border-b border-input">
++                    <th scope="col" className="pb-2 text-left font-semibold">
++                        OPD
++                    </th>
++                    <th scope="col" className="pb-2 text-center font-semibold">
++                        Saldo Awal
++                    </th>
++                    <th scope="col" className="pb-2 text-center font-semibold">
++                        Penambahan
++                    </th>
++                    <th scope="col" className="pb-2 text-center font-semibold">
++                        Pengurangan
++                    </th>
++                    <th scope="col" className="pb-2 text-right font-semibold">
++                        Saldo Akhir
++                    </th>
++                </tr>
++            </thead>
++            <tbody>
++                {rows.map((row) => {
++                    const expanded = open.has(row.kode);
++                    const Icon = expanded ? ChevronDown : ChevronRight;
++                    const hasChildren = Boolean(row.children?.length);
++
++                    return (
++                        <Fragment key={row.kode}>
++                            <tr
++                                className={cn(
++                                    'border-b border-border',
++                                    expanded && 'bg-accent',
++                                )}
++                            >
++                                <th
++                                    scope="row"
++                                    className="py-3 text-left font-normal"
++                                >
++                                    {hasChildren ? (
++                                        <button
++                                            type="button"
++                                            onClick={() => toggle(row.kode)}
++                                            aria-expanded={expanded}
++                                            className="flex items-center gap-2 rounded text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
++                                        >
++                                            <Icon
++                                                aria-hidden
++                                                className="size-5 text-foreground"
++                                            />
++                                            {row.nama}
++                                        </button>
++                                    ) : (
++                                        <span className="pl-7">{row.nama}</span>
++                                    )}
++                                </th>
++                                <ValueCells row={row} />
++                            </tr>
++                            {expanded
++                                ? row.children?.map((child) => (
++                                      <tr
++                                          key={child.kode}
++                                          className="border-b border-border"
++                                      >
++                                          <th
++                                              scope="row"
++                                              className="py-3 pl-11 text-left font-normal"
++                                          >
++                                              {child.nama}
++                                          </th>
++                                          <ValueCells row={child} indent />
++                                      </tr>
++                                  ))
++                                : null}
++                        </Fragment>
++                    );
++                })}
++            </tbody>
++        </table>
++    );
++}
++
++export function OpdSection({
++    teratas,
++    semua,
++    total,
++}: {
++    teratas: OpdAsetRow[];
++    semua: OpdAsetRow[];
++    total: MutasiValues;
++}) {
++    const max = Math.max(...teratas.map((row) => Number(row.saldoAkhir)), 1);
++
++    return (
++        <SectionCard
++            title="Distribusi Aset Berdasarkan OPD"
++            description="Proporsi nilai aset yang dikelola setiap OPD untuk mengetahui kontribusi masing-masing organisasi terhadap total aset daerah."
++        >
++            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,450px)_1fr]">
++                <Panel>
++                    <ul className="flex flex-col gap-4">
++                        {teratas.map((row) => (
++                            <li key={row.kode}>
++                                <div className="mb-1.5 flex items-baseline justify-between gap-4">
++                                    <span className="font-semibold text-foreground">
++                                        {row.nama}
++                                    </span>
++                                    <span className="text-foreground tabular-nums">
++                                        {formatRupiah(row.saldoAkhir)}
++                                    </span>
++                                </div>
++                                <ProgressBar
++                                    value={(Number(row.saldoAkhir) / max) * 100}
++                                    tone="primary"
++                                    label={row.nama}
++                                />
++                            </li>
++                        ))}
++                    </ul>
++                </Panel>
++
++                <Panel>
++                    <DataTable
++                        caption="Mutasi aset OPD teratas"
++                        columns={summaryColumns}
++                        rows={teratas}
++                        rowKey={(row) => row.kode}
++                        footer={[
++                            'Total',
++                            formatRupiah(total.saldoAwal),
++                            formatRupiah(total.penambahan),
++                            formatRupiah(total.pengurangan),
++                            formatRupiah(total.saldoAkhir),
++                        ]}
++                    />
++                </Panel>
++            </div>
++
++            <Panel>
++                <OpdTree rows={semua} />
++            </Panel>
++        </SectionCard>
++    );
++}
+diff --git a/resources/js/pages/pajak-pbb/capaian-kalurahan.tsx b/resources/js/pages/pajak-pbb/capaian-kalurahan.tsx
+new file mode 100644
+index 0000000..d1e3f84
+--- /dev/null
++++ b/resources/js/pages/pajak-pbb/capaian-kalurahan.tsx
+@@ -0,0 +1,264 @@
++import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react';
++import { useState } from 'react';
++import { Panel } from '@/components/dashboard/panel';
++import { SectionCard } from '@/components/dashboard/section-card';
++import { formatNumber, formatPercent, formatRupiah } from '@/lib/format';
++import type { CapaianKalurahan as Kalurahan } from '@/types/pajak-pbb';
++import { RankingControls, rankAndFilter } from './ranking-controls';
++import type { Urutan } from './ranking-controls';
++
++/**
++ * Colour by ranking, not by a threshold: the lowest capaian is the darkest
++ * red, and the colour gets lighter towards the highest.
++ */
++function rankColor(position: number, total: number): string {
++    const t = total > 1 ? position / (total - 1) : 0;
++
++    if (t <= 0.5) {
++        return `color-mix(in srgb, var(--chart-red) ${Math.round(t * 200)}%, var(--danger))`;
++    }
++
++    return `color-mix(in srgb, var(--danger-light) ${Math.round((t - 0.5) * 200)}%, var(--chart-red))`;
++}
++
++function ColorBar({
++    value,
++    color,
++    label,
++}: {
++    value: number;
++    color: string;
++    label: string;
++}) {
++    const width = Math.min(100, Math.max(0, value));
++
++    return (
++        <div
++            role="progressbar"
++            aria-label={label}
++            aria-valuemin={0}
++            aria-valuemax={100}
++            aria-valuenow={Math.round(width)}
++            className="h-2.5 w-full overflow-hidden rounded-full bg-track"
++        >
++            <div
++                className="h-full rounded-full"
++                style={{ width: `${width}%`, backgroundColor: color }}
++            />
++        </div>
++    );
++}
++
++function Detail({
++    row,
++    rank,
++    color,
++    isLowest,
++    onBack,
++    onNext,
++}: {
++    row: Kalurahan;
++    rank: number;
++    color: string;
++    isLowest: boolean;
++    onBack: () => void;
++    onNext: (() => void) | null;
++}) {
++    return (
++        <Panel className="flex h-[507px] flex-col">
++            <div className="flex items-start justify-between gap-4">
++                <h3 className="text-2xl leading-8 font-semibold text-foreground">
++                    {rank}. {row.nama}
++                </h3>
++                {isLowest ? (
++                    <span className="rounded-md border border-danger-soft bg-danger-tint px-2 py-0.5 text-base text-danger">
++                        Terendah
++                    </span>
++                ) : null}
++            </div>
++            <p className="text-base text-foreground">
++                {isLowest
++                    ? 'Kalurahan dengan capaian terendah dalam data.'
++                    : `Kapanewon ${row.kapanewon}.`}
++            </p>
++
++            <p className="mt-6 mb-2 text-base text-foreground">
++                Progress pembayaran
++            </p>
++            <ColorBar
++                value={row.persen}
++                color={color}
++                label={`Capaian ${row.nama}`}
++            />
++            <div className="mt-1.5 flex justify-between text-base">
++                <span className="text-muted-foreground">
++                    Realisasi{' '}
++                    <span className="font-semibold text-danger">
++                        {formatPercent(row.persen)}
++                    </span>
++                </span>
++                <span className="text-muted-foreground">
++                    Sisa{' '}
++                    <span className="font-semibold text-foreground">
++                        {formatPercent(100 - row.persen)}
++                    </span>
++                </span>
++            </div>
++
++            <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4">
++                <div>
++                    <dt className="text-base text-foreground">Ketetapan</dt>
++                    <dd className="mt-1 text-2xl font-semibold">
++                        {formatRupiah(row.ketetapan)}
++                    </dd>
++                </div>
++                <div>
++                    <dt className="text-base text-foreground">Realisasi</dt>
++                    <dd className="mt-1 text-2xl font-semibold">
++                        {formatRupiah(row.realisasi)}
++                    </dd>
++                </div>
++                <div>
++                    <dt className="text-base text-foreground">
++                        SPPT ditetapkan
++                    </dt>
++                    <dd className="mt-1 text-2xl font-semibold">
++                        {formatNumber(row.spptDitetapkan)}
++                    </dd>
++                </div>
++                <div>
++                    <dt className="text-base text-foreground">
++                        SPPT terealisasi
++                    </dt>
++                    <dd className="mt-1 text-2xl font-semibold">
++                        {formatNumber(row.spptTerealisasi)}
++                    </dd>
++                </div>
++                <div className="col-span-2 grid grid-cols-2 gap-x-6">
++                    <dt className="text-base text-muted-foreground">
++                        Tanggal bayar terakhir
++                    </dt>
++                    <dd className="text-base font-semibold text-muted-foreground">
++                        {row.tanggalBayarTerakhir ?? '-'}
++                    </dd>
++                </div>
++            </dl>
++
++            <div className="mt-auto flex justify-between border-t border-border pt-4">
++                <button
++                    type="button"
++                    onClick={onBack}
++                    className="flex items-center gap-2 rounded text-base text-subtle outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
++                >
++                    <ArrowLeft aria-hidden className="size-5" />
++                    Kembali
++                </button>
++                <button
++                    type="button"
++                    onClick={onNext ?? undefined}
++                    disabled={!onNext}
++                    className="flex items-center gap-2 rounded text-base text-subtle outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-40"
++                >
++                    Selanjutnya
++                    <ArrowRight aria-hidden className="size-5" />
++                </button>
++            </div>
++        </Panel>
++    );
++}
++
++export function CapaianKalurahan({ rows }: { rows: Kalurahan[] }) {
++    const [search, setSearch] = useState('');
++    const [urutan, setUrutan] = useState<Urutan>('terendah');
++    const [selected, setSelected] = useState<string | null>(null);
++
++    // Colour and "Terendah" follow the ranking over all kalurahan.
++    const ascending = [...rows].sort((a, b) => a.persen - b.persen);
++    const colorOf = new Map(
++        ascending.map((row, index) => [
++            row.kode,
++            rankColor(index, ascending.length),
++        ]),
++    );
++    const lowest = ascending[0]?.kode;
++
++    const items = rankAndFilter(rows, urutan, search);
++    const index = items.findIndex(({ row }) => row.kode === selected);
++    const current = index >= 0 ? items[index] : null;
++    const next = index >= 0 ? items[index + 1] : undefined;
++
++    return (
++        <SectionCard
++            title="Capaian Pembayaran per Kalurahan"
++            description="Ranking persentase capaian pembayaran per kalurahan/kelurahan."
++        >
++            {current ? (
++                <Detail
++                    row={current.row}
++                    rank={current.rank}
++                    color={colorOf.get(current.row.kode) ?? 'var(--danger)'}
++                    isLowest={current.row.kode === lowest}
++                    onBack={() => setSelected(null)}
++                    onNext={next ? () => setSelected(next.row.kode) : null}
++                />
++            ) : (
++                <>
++                    <RankingControls
++                        id="kalurahan"
++                        search={search}
++                        onSearch={setSearch}
++                        urutan={urutan}
++                        onUrutan={setUrutan}
++                    />
++                    <Panel className="h-[448px] overflow-y-auto p-0">
++                        {items.length === 0 ? (
++                            <p className="p-4 text-sm text-muted-foreground">
++                                Kalurahan tidak ditemukan.
++                            </p>
++                        ) : (
++                            <ol className="flex flex-col gap-5 px-4 py-5">
++                                {items.map(({ row, rank }) => (
++                                    <li key={row.kode}>
++                                        <button
++                                            type="button"
++                                            onClick={() =>
++                                                setSelected(row.kode)
++                                            }
++                                            aria-label={`Lihat detail ${row.nama}`}
++                                            className="flex w-full items-center gap-6 rounded-lg text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
++                                        >
++                                            <span className="flex-1">
++                                                <span className="mb-1.5 flex items-baseline justify-between">
++                                                    <span className="text-lg font-semibold text-foreground">
++                                                        {rank}. {row.nama}
++                                                    </span>
++                                                    <span className="text-base text-danger">
++                                                        {formatPercent(
++                                                            row.persen,
++                                                        )}
++                                                    </span>
++                                                </span>
++                                                <ColorBar
++                                                    value={row.persen}
++                                                    color={
++                                                        colorOf.get(row.kode) ??
++                                                        'var(--danger)'
++                                                    }
++                                                    label={`Capaian ${row.nama}`}
++                                                />
++                                            </span>
++                                            <ChevronRight
++                                                aria-hidden
++                                                className="size-5 shrink-0 text-foreground"
++                                            />
++                                        </button>
++                                    </li>
++                                ))}
++                            </ol>
++                        )}
++                    </Panel>
++                </>
++            )}
++        </SectionCard>
++    );
++}
+diff --git a/resources/js/pages/pajak-pbb/capaian-kapanewon.tsx b/resources/js/pages/pajak-pbb/capaian-kapanewon.tsx
+new file mode 100644
+index 0000000..cc5d3cc
+--- /dev/null
++++ b/resources/js/pages/pajak-pbb/capaian-kapanewon.tsx
+@@ -0,0 +1,71 @@
++import { useState } from 'react';
++import { Panel } from '@/components/dashboard/panel';
++import { ProgressBar } from '@/components/dashboard/progress-bar';
++import { SectionCard } from '@/components/dashboard/section-card';
++import { formatRupiah, formatShare } from '@/lib/format';
++import type { CapaianWilayah } from '@/types/pajak-pbb';
++import { RankingControls, rankAndFilter } from './ranking-controls';
++import type { Urutan } from './ranking-controls';
++
++export function CapaianKapanewon({ rows }: { rows: CapaianWilayah[] }) {
++    const [search, setSearch] = useState('');
++    const [urutan, setUrutan] = useState<Urutan>('tertinggi');
++    const items = rankAndFilter(rows, urutan, search);
++
++    return (
++        <SectionCard
++            title="Capaian Pajak per Kapanewon"
++            description="Ranking persentase capaian pembayaran per kapanewon."
++        >
++            <RankingControls
++                id="kapanewon"
++                search={search}
++                onSearch={setSearch}
++                urutan={urutan}
++                onUrutan={setUrutan}
++            />
++            <Panel className="h-[448px] overflow-y-auto p-0">
++                {items.length === 0 ? (
++                    <p className="p-4 text-sm text-muted-foreground">
++                        Kapanewon tidak ditemukan.
++                    </p>
++                ) : (
++                    <ol className="flex flex-col gap-6 px-4 py-5">
++                        {items.map(({ row, rank }) => (
++                            <li key={row.kode}>
++                                <div className="flex items-baseline justify-between">
++                                    <span className="text-lg font-semibold text-foreground">
++                                        {rank}. {row.nama}
++                                    </span>
++                                    <span className="text-base text-primary">
++                                        {formatShare(row.persen)}
++                                    </span>
++                                </div>
++                                <ProgressBar
++                                    value={row.persen}
++                                    tone="primary"
++                                    label={`Capaian ${row.nama}`}
++                                    className="my-1.5 h-2.5"
++                                />
++                                <div className="flex justify-between text-base text-subtle">
++                                    <span>
++                                        Realisasi{' '}
++                                        <span className="font-semibold">
++                                            {formatRupiah(row.realisasi)}
++                                        </span>
++                                    </span>
++                                    <span>
++                                        Ketetapan{' '}
++                                        <span className="font-semibold">
++                                            {formatRupiah(row.ketetapan)}
++                                        </span>
++                                    </span>
++                                </div>
++                            </li>
++                        ))}
++                    </ol>
++                )}
++            </Panel>
++        </SectionCard>
++    );
++}
+diff --git a/resources/js/pages/pajak-pbb/index.tsx b/resources/js/pages/pajak-pbb/index.tsx
+index 99a97a6..e52eb2f 100644
+--- a/resources/js/pages/pajak-pbb/index.tsx
++++ b/resources/js/pages/pajak-pbb/index.tsx
+@@ -1,16 +1,216 @@
+ import { Head } from '@inertiajs/react';
++import { CircleCheck, File, FileText, PenLine } from 'lucide-react';
++import type { ReactNode } from 'react';
++import { BarChart } from '@/components/charts/bar-chart';
++import { KomentarButton } from '@/components/dashboard/komentar-button';
++import { Panel } from '@/components/dashboard/panel';
++import { ProgressBar } from '@/components/dashboard/progress-bar';
++import { SectionCard } from '@/components/dashboard/section-card';
++import { StatCard } from '@/components/dashboard/stat-card';
++import { StatCardGroup } from '@/components/dashboard/stat-card-group';
++import type { Tone } from '@/components/dashboard/tone';
++import { toneText } from '@/components/dashboard/tone';
+ import AppLayout from '@/layouts/app-layout';
++import { formatNumber, formatPercent, formatRupiah } from '@/lib/format';
++import { cn } from '@/lib/utils';
++import type { PajakPbbProps } from '@/types/pajak-pbb';
++import { CapaianKalurahan } from './capaian-kalurahan';
++import { CapaianKapanewon } from './capaian-kapanewon';
++import { pajakPbbMock } from './mock';
++
++const STEP = 2e9;
++
++function ProgressBlock({
++    title,
++    percent,
++    tone,
++    children,
++}: {
++    title: string;
++    percent: number;
++    tone: Tone;
++    children: ReactNode;
++}) {
++    return (
++        <div className="max-w-[500px]">
++            <p className="text-base text-foreground">{title}</p>
++            <p
++                className={cn(
++                    'mt-1 text-2xl leading-8 font-bold',
++                    toneText[tone],
++                )}
++            >
++                {formatPercent(percent)}
++            </p>
++            <ProgressBar
++                value={percent}
++                tone={tone}
++                label={title}
++                className="mt-2"
++            />
++            {children}
++        </div>
++    );
++}
++
++function Amount({ label, value }: { label: string; value: string }) {
++    return (
++        <div className="flex flex-col gap-0.5">
++            <span className="text-xs text-muted-foreground">{label}</span>
++            <span className="text-xs font-semibold text-primary">{value}</span>
++        </div>
++    );
++}
++
++export default function PajakPbb(props: Partial<PajakPbbProps>) {
++    const data: PajakPbbProps = { ...pajakPbbMock, ...props };
++
++    // Chart follows the capaian ranking (highest first), with full names.
++    const chartRows = [...data.kapanewon]
++        .sort((a, b) => b.persen - a.persen)
++        .map((row) => ({
++            nama: row.nama,
++            ketetapan: Number(row.ketetapan),
++            realisasi: Number(row.realisasi),
++        }));
++    const top = Math.max(...chartRows.map((row) => row.ketetapan), STEP);
++    const max = Math.ceil(top / STEP) * STEP;
++    const ticks = Array.from({ length: max / STEP + 1 }, (_, i) => i * STEP);
+ 
+-export default function PajakPbb() {
+     return (
+         <>
+             <Head title="Pajak PBB" />
+-            <AppLayout>
+-                <div className="rounded-xl border border-border bg-card p-8 shadow-card">
+-                    <h1 className="text-lg font-semibold">Pajak PBB</h1>
+-                    <p className="mt-1 text-sm text-muted-foreground">
+-                        Halaman ini segera hadir.
+-                    </p>
++            <AppLayout
++                dataDate={data.dataDate}
++                floatingAction={<KomentarButton />}
++            >
++                <div className="rounded-xl border border-border bg-card p-4 shadow-card">
++                    <Panel className="grid grid-cols-1 gap-6 lg:grid-cols-2">
++                        <ProgressBlock
++                            title="Progress Realisasi Penerimaan"
++                            percent={data.persenNominal}
++                            tone="success"
++                        >
++                            <div className="mt-2 flex justify-between">
++                                <Amount
++                                    label="Sudah terealisasi"
++                                    value={formatRupiah(data.realisasi.nominal)}
++                                />
++                                <Amount
++                                    label="Belum terealisasi"
++                                    value={formatRupiah(data.sisaKetetapan)}
++                                />
++                            </div>
++                        </ProgressBlock>
++                        <ProgressBlock
++                            title="SPPT Terealisasi"
++                            percent={data.persenSppt}
++                            tone="primary"
++                        >
++                            <p className="mt-2 text-xs text-muted-foreground">
++                                Persentase jumlah SPPT berbeda dari persentase
++                                realisasi nominal.
++                            </p>
++                        </ProgressBlock>
++                    </Panel>
++                </div>
++
++                <StatCardGroup>
++                    <StatCard
++                        title="Ketetapan"
++                        icon={File}
++                        rows={[
++                            {
++                                value: formatNumber(data.ketetapan.sppt),
++                                caption: 'Total SPPT',
++                            },
++                            {
++                                value: data.ketetapan.nominal,
++                                money: true,
++                                caption: 'Nilai ketetapan',
++                            },
++                        ]}
++                    />
++                    <StatCard
++                        title="Realisasi"
++                        icon={FileText}
++                        rows={[
++                            {
++                                value: formatNumber(data.realisasi.sppt),
++                                caption: 'SPPT terealisasi',
++                            },
++                            {
++                                value: data.realisasi.nominal,
++                                money: true,
++                                caption: 'Nilai realisasi',
++                            },
++                        ]}
++                    />
++                    <StatCard title="Capaian Nominal" icon={CircleCheck}>
++                        <div className="max-w-[220px]">
++                            <p className="text-2xl leading-8 font-bold text-success">
++                                {formatPercent(data.persenNominal)}
++                            </p>
++                            <ProgressBar
++                                value={data.persenNominal}
++                                tone="success"
++                                label="Capaian nominal"
++                                className="mt-1"
++                            />
++                            <p className="mt-2 flex justify-between text-xs text-muted-foreground">
++                                <span>Realisasi</span>
++                                <span aria-hidden>/</span>
++                                <span>Ketetapan</span>
++                            </p>
++                        </div>
++                    </StatCard>
++                    <StatCard
++                        title="Sisa Ketetapan"
++                        icon={PenLine}
++                        value={data.sisaKetetapan}
++                        footer={{
++                            kind: 'caption',
++                            text: 'Potensi penerimaan tersisa',
++                        }}
++                    />
++                </StatCardGroup>
++
++                <SectionCard
++                    title="Ketetapan vs. Realisasi per Kapanewon"
++                    description={`Perbandingan nilai ketetapan dan realisasi pada ${data.kapanewon.length} kapanewon.`}
++                >
++                    <Panel className="py-5">
++                        <BarChart
++                            data={chartRows}
++                            categoryKey="nama"
++                            legend
++                            series={[
++                                {
++                                    key: 'ketetapan',
++                                    label: 'Ketetapan',
++                                    color: 'var(--chart-blue-strong)',
++                                },
++                                {
++                                    key: 'realisasi',
++                                    label: 'Realisasi',
++                                    color: 'var(--success)',
++                                },
++                            ]}
++                            format={(value) => formatRupiah(value)}
++                            tickFormat={(value) =>
++                                formatRupiah(value, { compact: true })
++                            }
++                            domain={[0, max]}
++                            ticks={ticks}
++                            height={300}
++                            barSize={24}
++                        />
++                    </Panel>
++                </SectionCard>
++
++                <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
++                    <CapaianKapanewon rows={data.kapanewon} />
++                    <CapaianKalurahan rows={data.kalurahan} />
+                 </div>
+             </AppLayout>
+         </>
+diff --git a/resources/js/pages/pajak-pbb/mock.ts b/resources/js/pages/pajak-pbb/mock.ts
+new file mode 100644
+index 0000000..c3b3bd4
+--- /dev/null
++++ b/resources/js/pages/pajak-pbb/mock.ts
+@@ -0,0 +1,214 @@
++import type {
++    CapaianKalurahan,
++    CapaianWilayah,
++    PajakPbbProps,
++} from '@/types/pajak-pbb';
++
++/** Rupiah in millions (juta) → DECIMAL string, to keep the dummy data readable. */
++const jt = (juta: number) => (juta * 1e6).toFixed(2);
++
++const persen = (realisasi: number, ketetapan: number) =>
++    Math.round((realisasi / ketetapan) * 10000) / 100;
++
++/** [nama, ketetapan (juta), realisasi (juta)] — figures from the Figma. */
++const KAPANEWON: [string, number, number][] = [
++    ['Samigaluh', 1110, 1011],
++    ['Lendah', 2048, 1790],
++    ['Galur', 1840, 1564],
++    ['Kalibawang', 1360, 1137],
++    ['Temon', 2300, 1900],
++    ['Kokap', 1620, 1300],
++    ['Panjatan', 2410, 1900],
++    ['Nanggulan', 1480, 1140],
++    ['Girimulyo', 1120, 850],
++    ['Sentolo', 2680, 1940],
++    ['Pengasih', 3050, 2100],
++    ['Wates', 5480, 3428],
++];
++
++/** All 88 kalurahan/kelurahan per kapanewon. */
++const KALURAHAN: Record<string, string[]> = {
++    Temon: [
++        'Jangkaran',
++        'Sindutan',
++        'Palihan',
++        'Glagah',
++        'Kalidengen',
++        'Plumbon',
++        'Kedundang',
++        'Demen',
++        'Kulur',
++        'Kaligintung',
++        'Temon Wetan',
++        'Temon Kulon',
++        'Kebonrejo',
++        'Janten',
++        'Karangwuluh',
++    ],
++    Wates: [
++        'Karangwuni',
++        'Sogan',
++        'Kulwaru',
++        'Ngestiharjo',
++        'Bendungan',
++        'Triharjo',
++        'Giripeni',
++        'Wates',
++    ],
++    Panjatan: [
++        'Garongan',
++        'Pleret',
++        'Bugel',
++        'Kanoman',
++        'Depok',
++        'Bojong',
++        'Tayuban',
++        'Gotakan',
++        'Panjatan',
++        'Cerme',
++        'Krembangan',
++    ],
++    Galur: [
++        'Banaran',
++        'Kranggan',
++        'Nomporejo',
++        'Karangsewu',
++        'Tirtorahayu',
++        'Pandowan',
++        'Brosot',
++    ],
++    Lendah: [
++        'Wahyuharjo',
++        'Bumirejo',
++        'Jatirejo',
++        'Sidorejo',
++        'Gulurejo',
++        'Ngentakrejo',
++    ],
++    Sentolo: [
++        'Demangrejo',
++        'Srikayangan',
++        'Tuksono',
++        'Salamrejo',
++        'Sukoreno',
++        'Kaliagung',
++        'Sentolo',
++        'Banguncipto',
++    ],
++    Pengasih: [
++        'Tawangsari',
++        'Karangsari',
++        'Kedungsari',
++        'Margosari',
++        'Pengasih',
++        'Sendangsari',
++        'Sidomulyo',
++    ],
++    Kokap: ['Hargomulyo', 'Hargorejo', 'Hargowilis', 'Kalirejo', 'Hargotirto'],
++    Girimulyo: ['Jatimulyo', 'Giripurwo', 'Pendoworejo', 'Purwosari'],
++    Nanggulan: [
++        'Banyuroto',
++        'Donomulyo',
++        'Wijimulyo',
++        'Tanjungharjo',
++        'Jatisarono',
++        'Kembang',
++    ],
++    Samigaluh: [
++        'Kebonharjo',
++        'Banjarsari',
++        'Purwoharjo',
++        'Sidoharjo',
++        'Gerbosari',
++        'Ngargosari',
++        'Pagerharjo',
++    ],
++    Kalibawang: ['Banjararum', 'Banjarasri', 'Banjarharjo', 'Banjaroyo'],
++};
++
++/** The six lowest from the Figma: [ketetapan (juta), capaian %]. */
++const FIXED: Record<string, [number, number]> = {
++    Hargomulyo: [298.08, 56.65],
++    Giripeni: [312.4, 58.24],
++    Wates: [520.15, 62.73],
++    Bojong: [244.6, 62.84],
++    Jatimulyo: [205.3, 63.06],
++    Kaligintung: [188.9, 63.43],
++};
++
++const BULAN = ['Agustus', 'September', 'Oktober', 'November'];
++
++/** Small deterministic generator so the dummy data is the same on every load. */
++function seeded(seed: number) {
++    let state = seed;
++
++    return () => {
++        state = (state * 1103515245 + 12345) % 2147483648;
++
++        return state / 2147483648;
++    };
++}
++
++function buildKalurahan(): CapaianKalurahan[] {
++    const random = seeded(2026);
++    const rows: CapaianKalurahan[] = [];
++
++    Object.entries(KALURAHAN).forEach(([kapanewon, names], k) => {
++        names.forEach((nama, i) => {
++            const [ketetapan, target] = FIXED[nama] ?? [
++                120 + Math.round(random() * 400 * 100) / 100,
++                64 + random() * 34,
++            ];
++            const realisasi = Math.round(ketetapan * target) / 100;
++            const sppt = Math.round(ketetapan * (18 + random() * 8));
++
++            rows.push({
++                kode: `34.01.${String(k + 1).padStart(2, '0')}.${String(i + 1).padStart(4, '0')}`,
++                nama,
++                kapanewon,
++                ketetapan: jt(ketetapan),
++                realisasi: jt(realisasi),
++                persen: persen(realisasi, ketetapan),
++                spptDitetapkan: sppt,
++                spptTerealisasi: Math.round(sppt * (target / 100) * 1.07),
++                tanggalBayarTerakhir:
++                    nama === 'Hargomulyo'
++                        ? '18 September 2026'
++                        : `${1 + Math.floor(random() * 28)} ${BULAN[Math.floor(random() * BULAN.length)]} 2026`,
++            });
++        });
++    });
++
++    // Figma values for the detail panel of Hargomulyo.
++    const hargomulyo = rows.find((row) => row.nama === 'Hargomulyo');
++
++    if (hargomulyo) {
++        hargomulyo.realisasi = jt(168.86);
++        hargomulyo.spptDitetapkan = 7063;
++        hargomulyo.spptTerealisasi = 4296;
++    }
++
++    return rows;
++}
++
++const kapanewon: CapaianWilayah[] = KAPANEWON.map(
++    ([nama, ketetapan, realisasi], index) => ({
++        kode: `34.01.${String(index + 1).padStart(2, '0')}`,
++        nama,
++        ketetapan: jt(ketetapan),
++        realisasi: jt(realisasi),
++        persen: persen(realisasi, ketetapan),
++    }),
++);
++
++/** Dummy data from the Figma, used until the controller returns real props. */
++export const pajakPbbMock: PajakPbbProps = {
++    dataDate: '27 November 2026',
++    ketetapan: { sppt: 369734, nominal: '26495731300.00' },
++    realisasi: { sppt: 288702, nominal: '20055003130.00' },
++    persenNominal: 75.69,
++    persenSppt: 78.08,
++    sisaKetetapan: '6440728170.00',
++    kapanewon,
++    kalurahan: buildKalurahan(),
++};
+diff --git a/resources/js/pages/pajak-pbb/ranking-controls.tsx b/resources/js/pages/pajak-pbb/ranking-controls.tsx
+new file mode 100644
+index 0000000..0a198c9
+--- /dev/null
++++ b/resources/js/pages/pajak-pbb/ranking-controls.tsx
+@@ -0,0 +1,98 @@
++import { Download, Search } from 'lucide-react';
++import { toast } from 'sonner';
++import { Input } from '@/components/ui/input';
++import {
++    Select,
++    SelectContent,
++    SelectItem,
++    SelectTrigger,
++    SelectValue,
++} from '@/components/ui/select';
++
++export type Urutan = 'tertinggi' | 'terendah';
++
++const URUTAN: { value: Urutan; label: string }[] = [
++    { value: 'tertinggi', label: 'Tertinggi' },
++    { value: 'terendah', label: 'Terendah' },
++];
++
++type RankingControlsProps = {
++    id: string;
++    search: string;
++    onSearch: (value: string) => void;
++    urutan: Urutan;
++    onUrutan: (value: Urutan) => void;
++};
++
++/** Search box, sort order and Ekspor button above a ranking list. */
++export function RankingControls({
++    id,
++    search,
++    onSearch,
++    urutan,
++    onUrutan,
++}: RankingControlsProps) {
++    return (
++        <div className="flex gap-3">
++            <div className="relative flex-1">
++                <Search
++                    aria-hidden
++                    className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-foreground"
++                />
++                <Input
++                    type="search"
++                    aria-label="Cari"
++                    placeholder="Cari"
++                    maxLength={50}
++                    value={search}
++                    onChange={(event) => onSearch(event.target.value)}
++                    className="h-11 rounded-lg bg-white pl-11 text-base md:text-base"
++                />
++            </div>
++            <Select
++                items={URUTAN}
++                value={urutan}
++                onValueChange={(value) => value && onUrutan(value as Urutan)}
++            >
++                <SelectTrigger
++                    id={`${id}-urutan`}
++                    aria-label="Urutkan"
++                    className="w-[147px] rounded-lg bg-white px-3 text-base text-muted-foreground data-[size=default]:h-11"
++                >
++                    <SelectValue />
++                </SelectTrigger>
++                <SelectContent>
++                    {URUTAN.map((option) => (
++                        <SelectItem key={option.value} value={option.value}>
++                            {option.label}
++                        </SelectItem>
++                    ))}
++                </SelectContent>
++            </Select>
++            <button
++                type="button"
++                onClick={() => toast('Fitur ekspor segera hadir.')}
++                className="flex h-11 items-center gap-2 rounded-lg border border-input bg-white px-3 text-base text-muted-foreground outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
++            >
++                Ekspor
++                <Download aria-hidden className="size-4" />
++            </button>
++        </div>
++    );
++}
++
++/** Keeps rank numbers from the full sorted list while filtering by name. */
++export function rankAndFilter<T extends { nama: string; persen: number }>(
++    rows: T[],
++    urutan: Urutan,
++    search: string,
++): { row: T; rank: number }[] {
++    const query = search.trim().toLowerCase();
++
++    return [...rows]
++        .sort((a, b) =>
++            urutan === 'tertinggi' ? b.persen - a.persen : a.persen - b.persen,
++        )
++        .map((row, index) => ({ row, rank: index + 1 }))
++        .filter(({ row }) => row.nama.toLowerCase().includes(query));
++}
+diff --git a/resources/js/pages/realisasi-anggaran/index.tsx b/resources/js/pages/realisasi-anggaran/index.tsx
+index ce2beac..a66695f 100644
+--- a/resources/js/pages/realisasi-anggaran/index.tsx
++++ b/resources/js/pages/realisasi-anggaran/index.tsx
+@@ -1,19 +1,326 @@
+ import { Head } from '@inertiajs/react';
++import { ArrowUpRight, FileMinus, FilePlus, Plus } from 'lucide-react';
++import { BarChart } from '@/components/charts/bar-chart';
++import { DonutChart } from '@/components/charts/donut-chart';
++import type { DonutSlice } from '@/components/charts/donut-chart';
++import { DataTable } from '@/components/dashboard/data-table';
++import type { Column } from '@/components/dashboard/data-table';
++import { KomentarButton } from '@/components/dashboard/komentar-button';
++import { Panel } from '@/components/dashboard/panel';
++import { ProgressCard } from '@/components/dashboard/progress-card';
++import { SectionCard } from '@/components/dashboard/section-card';
++import { StatCard } from '@/components/dashboard/stat-card';
++import { StatCardGroup } from '@/components/dashboard/stat-card-group';
+ import AppLayout from '@/layouts/app-layout';
++import { formatPercent, formatRupiah, formatShare } from '@/lib/format';
++import type {
++    PembiayaanRow,
++    RealisasiAnggaranProps,
++    RincianGroup,
++    RincianRow,
++} from '@/types/realisasi-anggaran';
++import { realisasiAnggaranMock } from './mock';
++
++/** Colours per group, as in the design. */
++const PENDAPATAN_COLORS: Record<string, string> = {
++    pad: 'var(--chart-blue)',
++    transfer: 'var(--chart-green)',
++    lainnya: 'var(--chart-red)',
++};
++
++const BELANJA_COLORS: Record<string, string> = {
++    modal: 'var(--chart-green)',
++    operasi: 'var(--chart-yellow)',
++    'tidak-terduga': 'var(--chart-blue)',
++    transfer: 'var(--chart-red)',
++};
++
++/** Drawing order of the donut slices (clockwise from the top). */
++const PENDAPATAN_DONUT_ORDER = ['transfer', 'lainnya', 'pad'];
++const BELANJA_DONUT_ORDER = ['modal', 'operasi', 'tidak-terduga', 'transfer'];
++
++const PERCENT_TICKS = [0, 25, 50, 75, 100];
++
++function rincianColumns(firstHeader: string): Column<RincianRow>[] {
++    return [
++        {
++            key: 'label',
++            header: firstHeader,
++            cell: (row) => row.label,
++            className: 'w-[34%]',
++        },
++        {
++            key: 'anggaran',
++            header: 'Anggaran',
++            align: 'center',
++            cell: (row) => formatRupiah(row.anggaran),
++        },
++        {
++            key: 'realisasi',
++            header: 'Realisasi',
++            align: 'center',
++            cell: (row) => formatRupiah(row.realisasi),
++        },
++        {
++            key: 'persen',
++            header: 'Capaian',
++            align: 'center',
++            cell: (row) => formatPercent(row.persen),
++        },
++    ];
++}
++
++const pembiayaanColumns: Column<PembiayaanRow>[] = [
++    {
++        key: 'label',
++        header: 'Komponen',
++        cell: (row) => (
++            <span className={row.emphasis ? 'font-semibold' : undefined}>
++                {row.label}
++            </span>
++        ),
++        className: 'w-[44%]',
++    },
++    {
++        key: 'anggaran',
++        header: 'Anggaran',
++        align: 'center',
++        cell: (row) => formatRupiah(row.anggaran, { signed: row.signed }),
++    },
++    {
++        key: 'realisasi',
++        header: 'Realisasi',
++        align: 'right',
++        cell: (row) => formatRupiah(row.realisasi, { signed: row.signed }),
++    },
++];
++
++function RincianSection({
++    title,
++    description,
++    firstHeader,
++    group,
++    barColor,
++}: {
++    title: string;
++    description: string;
++    firstHeader: string;
++    group: RincianGroup;
++    barColor: string;
++}) {
++    return (
++        <SectionCard title={title} description={description}>
++            <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
++                <Panel>
++                    <DataTable
++                        caption={title}
++                        columns={rincianColumns(firstHeader)}
++                        rows={group.rows}
++                        rowKey={(row) => row.key}
++                        footer={[
++                            'Total',
++                            formatRupiah(group.total.anggaran),
++                            formatRupiah(group.total.realisasi),
++                            formatPercent(group.total.persen),
++                        ]}
++                    />
++                </Panel>
++                <Panel className="py-5">
++                    <BarChart
++                        data={group.rows}
++                        categoryKey="shortLabel"
++                        series={[
++                            {
++                                key: 'persen',
++                                label: 'Capaian',
++                                color: barColor,
++                            },
++                        ]}
++                        format={(value) => formatPercent(value)}
++                        tickFormat={(value) => `${value}%`}
++                        domain={[0, 100]}
++                        ticks={PERCENT_TICKS}
++                        height={240}
++                        barSize={72}
++                    />
++                </Panel>
++            </div>
++        </SectionCard>
++    );
++}
++
++function toSlices(
++    group: RincianGroup,
++    colors: Record<string, string>,
++    order: string[],
++): DonutSlice[] {
++    return order.flatMap((key) =>
++        group.rows
++            .filter((row) => row.key === key)
++            .map((row) => ({
++                key: row.key,
++                label: row.shortLabel,
++                value: Number(row.realisasi),
++                color: colors[row.key],
++            })),
++    );
++}
++
++export default function RealisasiAnggaran(
++    props: Partial<RealisasiAnggaranProps>,
++) {
++    const data: RealisasiAnggaranProps = { ...realisasiAnggaranMock, ...props };
+ 
+-export default function RealisasiAnggaran() {
+     return (
+         <>
+             <Head title="Realisasi Anggaran" />
+-            <AppLayout>
+-                <div className="rounded-xl border border-border bg-card p-8 shadow-card">
+-                    <h1 className="text-lg font-semibold">
+-                        Realisasi Anggaran
+-                    </h1>
+-                    <p className="mt-1 text-sm text-muted-foreground">
+-                        Halaman ini segera hadir.
+-                    </p>
+-                </div>
++            <AppLayout
++                dataDate={data.dataDate}
++                floatingAction={<KomentarButton />}
++            >
++                <StatCardGroup>
++                    <StatCard
++                        title="Anggaran Pendapatan"
++                        icon={FilePlus}
++                        value={data.pendapatan.anggaran}
++                        footer={{
++                            kind: 'percent',
++                            value: data.pendapatan.persen,
++                            tone: 'success-strong',
++                            caption: 'terealisasi',
++                        }}
++                    />
++                    <StatCard
++                        title="Anggaran Belanja"
++                        icon={FileMinus}
++                        value={data.belanja.anggaran}
++                        footer={{
++                            kind: 'percent',
++                            value: data.belanja.persen,
++                            tone: 'success-strong',
++                            caption: 'terealisasi',
++                        }}
++                    />
++                    <StatCard
++                        title="Surplus Realisasi"
++                        icon={Plus}
++                        iconTone="success"
++                        value={data.surplus}
++                        footer={{
++                            kind: 'caption',
++                            text: 'Pendapatan dikurangi belanja',
++                        }}
++                    />
++                    <StatCard
++                        title="Realisasi Pembiayaan"
++                        icon={ArrowUpRight}
++                        iconTone="warning"
++                        value={data.pembiayaan.realisasi}
++                        footer={{
++                            kind: 'caption',
++                            text: `${formatShare(data.pembiayaan.persen)} dari anggaran pembiayaan`,
++                        }}
++                    />
++                </StatCardGroup>
++
++                <SectionCard
++                    title="Progress Realisasi Pendapatan dan Belanja"
++                    description="Membandingkan persentase realisasi pendapatan dan belanja terhadap anggaran yang telah ditetapkan untuk memantau perkembangan pelaksanaan APBD."
++                >
++                    <Panel className="grid grid-cols-1 gap-6 lg:grid-cols-2">
++                        <ProgressCard
++                            title="Realisasi Pendapatan"
++                            percent={data.pendapatan.persen}
++                            tone="info"
++                            left={{
++                                label: 'terealisasi',
++                                labelAfter: true,
++                                amount: data.pendapatan.realisasi,
++                            }}
++                            right={{
++                                label: 'Anggaran',
++                                amount: data.pendapatan.anggaran,
++                            }}
++                            className="max-w-[500px] border-0 bg-transparent p-0"
++                        />
++                        <ProgressCard
++                            title="Realisasi Belanja"
++                            percent={data.belanja.persen}
++                            tone="primary"
++                            left={{
++                                label: 'terealisasi',
++                                labelAfter: true,
++                                amount: data.belanja.realisasi,
++                            }}
++                            right={{
++                                label: 'Anggaran',
++                                amount: data.belanja.anggaran,
++                            }}
++                            className="max-w-[500px] border-0 bg-transparent p-0"
++                        />
++                    </Panel>
++                </SectionCard>
++
++                <RincianSection
++                    title="Rincian Realisasi Pendapatan Daerah"
++                    description="Perbandingan anggaran, realisasi, dan persentase capaian pendapatan berdasarkan jenis pendapatan daerah."
++                    firstHeader="Jenis Pendapatan"
++                    group={data.rincianPendapatan}
++                    barColor="var(--chart-blue)"
++                />
++
++                <RincianSection
++                    title="Rincian Realisasi Belanja Daerah"
++                    description="Perbandingan anggaran dan realisasi belanja berdasarkan kelompok belanja untuk memantau penyerapan anggaran."
++                    firstHeader="Jenis Belanja"
++                    group={data.rincianBelanja}
++                    barColor="var(--success)"
++                />
++
++                <SectionCard
++                    title="Komposisi Pendapatan dan Belanja Daerah"
++                    description="Proporsi masing-masing kelompok pendapatan dan belanja terhadap total realisasi untuk memahami struktur penerimaan dan pengeluaran daerah."
++                >
++                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
++                        <Panel>
++                            <DonutChart
++                                title="Komposisi Pendapatan"
++                                slices={toSlices(
++                                    data.rincianPendapatan,
++                                    PENDAPATAN_COLORS,
++                                    PENDAPATAN_DONUT_ORDER,
++                                )}
++                                legendOrder={['transfer', 'pad', 'lainnya']}
++                            />
++                        </Panel>
++                        <Panel>
++                            <DonutChart
++                                title="Komposisi Belanja"
++                                slices={toSlices(
++                                    data.rincianBelanja,
++                                    BELANJA_COLORS,
++                                    BELANJA_DONUT_ORDER,
++                                )}
++                            />
++                        </Panel>
++                    </div>
++                </SectionCard>
++
++                <SectionCard
++                    title="Ringkasan Surplus/Defisit dan Pembiayaan"
++                    description="Posisi surplus atau defisit berdasarkan selisih realisasi pendapatan dan belanja serta realisasi penerimaan dan pengeluaran pembiayaan daerah."
++                >
++                    <div className="grid grid-cols-1 lg:grid-cols-2">
++                        <Panel>
++                            <DataTable
++                                caption="Ringkasan Surplus/Defisit dan Pembiayaan"
++                                columns={pembiayaanColumns}
++                                rows={data.pembiayaanRows}
++                                rowKey={(row) => row.key}
++                            />
++                        </Panel>
++                    </div>
++                </SectionCard>
+             </AppLayout>
+         </>
+     );
+diff --git a/resources/js/pages/realisasi-anggaran/mock.ts b/resources/js/pages/realisasi-anggaran/mock.ts
+new file mode 100644
+index 0000000..881cef0
+--- /dev/null
++++ b/resources/js/pages/realisasi-anggaran/mock.ts
+@@ -0,0 +1,126 @@
++import type { RealisasiAnggaranProps } from '@/types/realisasi-anggaran';
++
++/** Dummy data from the Figma, used until the controller returns real props. */
++export const realisasiAnggaranMock: RealisasiAnggaranProps = {
++    dataDate: '27 November 2026',
++    pendapatan: {
++        anggaran: '1450000000000.00',
++        realisasi: '676010000000.00',
++        persen: 46.77,
++    },
++    belanja: {
++        anggaran: '1530000000000.00',
++        realisasi: '558340000000.00',
++        persen: 36.55,
++    },
++    surplus: '117670000000.00',
++    pembiayaan: { realisasi: '0.00', persen: 0 },
++    rincianPendapatan: {
++        rows: [
++            {
++                key: 'pad',
++                label: 'PAD',
++                shortLabel: 'PAD',
++                anggaran: '424090000000.00',
++                realisasi: '198120000000.00',
++                persen: 46.71,
++            },
++            {
++                key: 'transfer',
++                label: 'Transfer',
++                shortLabel: 'Transfer',
++                anggaran: '992400000000.00',
++                realisasi: '466180000000.00',
++                persen: 46.97,
++            },
++            {
++                key: 'lainnya',
++                label: 'Pendapatan Lainnya',
++                shortLabel: 'Pendapatan Lainnya',
++                anggaran: '28690000000.00',
++                realisasi: '11700000000.00',
++                persen: 40.78,
++            },
++        ],
++        total: {
++            anggaran: '1450000000000.00',
++            realisasi: '676010000000.00',
++            persen: 46.77,
++        },
++    },
++    rincianBelanja: {
++        rows: [
++            {
++                key: 'operasi',
++                label: 'Belanja Operasi',
++                shortLabel: 'Operasi',
++                anggaran: '1300000000000.00',
++                realisasi: '487840000000.00',
++                persen: 37.54,
++            },
++            {
++                key: 'modal',
++                label: 'Belanja Modal',
++                shortLabel: 'Modal',
++                anggaran: '104750000000.00',
++                realisasi: '4870000000.00',
++                persen: 4.64,
++            },
++            {
++                key: 'tidak-terduga',
++                label: 'Belanja Tidak Terduga',
++                shortLabel: 'Tidak Terduga',
++                anggaran: '3750000000.00',
++                realisasi: '34100000.00',
++                persen: 0.9,
++            },
++            {
++                key: 'transfer',
++                label: 'Belanja Transfer',
++                shortLabel: 'Transfer',
++                anggaran: '119720000000.00',
++                realisasi: '65590000000.00',
++                persen: 54.78,
++            },
++        ],
++        total: {
++            anggaran: '1530000000000.00',
++            realisasi: '558340000000.00',
++            persen: 36.55,
++        },
++    },
++    pembiayaanRows: [
++        {
++            key: 'surplus',
++            label: 'Surplus/Defisit',
++            anggaran: '-82320000000.00',
++            realisasi: '117670000000.00',
++            signed: true,
++        },
++        {
++            key: 'penerimaan',
++            label: 'Penerimaan Pembiayaan',
++            anggaran: '84690000000.00',
++            realisasi: '0.00',
++        },
++        {
++            key: 'pengeluaran',
++            label: 'Pengeluaran Pembiayaan',
++            anggaran: '2370000000.00',
++            realisasi: '0.00',
++        },
++        {
++            key: 'netto',
++            label: 'Pembiayaan Netto',
++            anggaran: '82320000000.00',
++            realisasi: '0.00',
++        },
++        {
++            key: 'silpa',
++            label: 'SiLPA',
++            anggaran: '0.00',
++            realisasi: '117670000000.00',
++            emphasis: true,
++        },
++    ],
++};
+diff --git a/resources/js/pages/ringkasan/index.tsx b/resources/js/pages/ringkasan/index.tsx
+index 6984639..cd4ce61 100644
+--- a/resources/js/pages/ringkasan/index.tsx
++++ b/resources/js/pages/ringkasan/index.tsx
+@@ -1,11 +1,10 @@
+ import { Head } from '@inertiajs/react';
+-import { FilePlus, MessageSquare, Plus, Tag } from 'lucide-react';
+-import { toast } from 'sonner';
++import { FilePlus, Plus, Tag } from 'lucide-react';
++import { KomentarButton } from '@/components/dashboard/komentar-button';
+ import { ProgressCard } from '@/components/dashboard/progress-card';
+ import { SectionCard } from '@/components/dashboard/section-card';
+ import { StatCard } from '@/components/dashboard/stat-card';
+ import { StatCardGroup } from '@/components/dashboard/stat-card-group';
+-import { Button } from '@/components/ui/button';
+ import { useCanUpload } from '@/hooks/use-role';
+ import AppLayout from '@/layouts/app-layout';
+ import { asetDaerah, pajakPbb, realisasiAnggaran } from '@/routes';
+@@ -14,20 +13,6 @@ import { AsetSummary } from './aset-summary';
+ import { FilterStrip } from './filter-strip';
+ import { ringkasanMock } from './mock';
+ 
+-function KomentarButton() {
+-    // Opens the Catatan panel once the Komentar issue lands.
+-    return (
+-        <Button
+-            type="button"
+-            onClick={() => toast('Fitur Komentar segera hadir.')}
+-            className="h-15 gap-3 rounded-lg px-7 text-lg font-semibold shadow-lg"
+-        >
+-            Komentar
+-            <MessageSquare aria-hidden className="size-6" />
+-        </Button>
+-    );
+-}
+-
+ export default function Ringkasan(props: Partial<RingkasanProps>) {
+     const data: RingkasanProps = { ...ringkasanMock, ...props };
+     // Homepage 1 (Admin BKAD, Wilayah/OPD) has the upload strip;
+diff --git a/resources/js/types/aset-daerah.ts b/resources/js/types/aset-daerah.ts
+new file mode 100644
+index 0000000..5cbf894
+--- /dev/null
++++ b/resources/js/types/aset-daerah.ts
+@@ -0,0 +1,45 @@
++import type { Money } from './ringkasan';
++
++export type KibCode = 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
++
++export type KibRow = {
++    kode: KibCode;
++    nama: string;
++    /** Saldo akhir of this KIB. */
++    nilai: Money;
++    /** Share of the total aset, 0–100. */
++    persen: number;
++};
++
++export type MutasiValues = {
++    saldoAwal: Money;
++    penyesuaian: Money;
++    penambahan: Money;
++    pengurangan: Money;
++    saldoAkhir: Money;
++};
++
++export type OpdAsetRow = MutasiValues & {
++    kode: string;
++    nama: string;
++    /** Rows under this OPD in the expandable table. */
++    children?: (MutasiValues & { kode: string; nama: string })[];
++};
++
++export type AsetDaerahProps = {
++    /** Date of the active import batch, formatted (e.g. "27 November 2026"). */
++    dataDate: string;
++    filters: { tahun: string; kategori: string; organisasi: string };
++    /** Change of saldo akhir vs saldo awal, in percent. */
++    perubahanPersen: number;
++    /** Fill of the "Perubahan Nilai Aset" bar, 0–100 (meaning to be confirmed). */
++    perubahanBar: number;
++    /** Totals come from the OPD-00 row, never summed in the frontend. */
++    mutasi: MutasiValues;
++    opdTerdata: number;
++    kib: KibRow[];
++    /** Top OPDs plus one "OPD Lainnya" row, for the bars and the summary table. */
++    opdTeratas: OpdAsetRow[];
++    /** Every OPD, for the expandable table. */
++    opd: OpdAsetRow[];
++};
+diff --git a/resources/js/types/pajak-pbb.ts b/resources/js/types/pajak-pbb.ts
+new file mode 100644
+index 0000000..b16c21d
+--- /dev/null
++++ b/resources/js/types/pajak-pbb.ts
+@@ -0,0 +1,32 @@
++import type { Money } from './ringkasan';
++
++export type CapaianWilayah = {
++    kode: string;
++    nama: string;
++    ketetapan: Money;
++    realisasi: Money;
++    /** Capaian nominal in percent, 0–100. */
++    persen: number;
++};
++
++export type CapaianKalurahan = CapaianWilayah & {
++    kapanewon: string;
++    spptDitetapkan: number;
++    spptTerealisasi: number;
++    /** Formatted date (e.g. "18 September 2026"), or null if none yet. */
++    tanggalBayarTerakhir: string | null;
++};
++
++export type PajakPbbProps = {
++    /** Date of the active import batch, formatted (e.g. "27 November 2026"). */
++    dataDate: string;
++    ketetapan: { sppt: number; nominal: Money };
++    realisasi: { sppt: number; nominal: Money };
++    /** Realisasi nominal ÷ ketetapan nominal, 0–100. */
++    persenNominal: number;
++    /** SPPT terealisasi ÷ SPPT ditetapkan, 0–100. */
++    persenSppt: number;
++    sisaKetetapan: Money;
++    kapanewon: CapaianWilayah[];
++    kalurahan: CapaianKalurahan[];
++};
+diff --git a/resources/js/types/realisasi-anggaran.ts b/resources/js/types/realisasi-anggaran.ts
+new file mode 100644
+index 0000000..c282c8e
+--- /dev/null
++++ b/resources/js/types/realisasi-anggaran.ts
+@@ -0,0 +1,42 @@
++import type { Money } from './ringkasan';
++
++/** One row of a "Rincian" table: anggaran vs realisasi of one group. */
++export type RincianRow = {
++    key: string;
++    /** Full name in the table ("Belanja Operasi"). */
++    label: string;
++    /** Short name under the chart bar ("Operasi"). */
++    shortLabel: string;
++    anggaran: Money;
++    realisasi: Money;
++    /** Capaian in percent, 0–100. */
++    persen: number;
++};
++
++export type RincianGroup = {
++    rows: RincianRow[];
++    total: { anggaran: Money; realisasi: Money; persen: number };
++};
++
++export type PembiayaanRow = {
++    key: string;
++    label: string;
++    anggaran: Money;
++    realisasi: Money;
++    /** Show "+" for positive amounts (Surplus/Defisit row). */
++    signed?: boolean;
++    /** Bold label (SiLPA). */
++    emphasis?: boolean;
++};
++
++export type RealisasiAnggaranProps = {
++    /** Date of the active import batch, formatted (e.g. "27 November 2026"). */
++    dataDate: string;
++    pendapatan: { anggaran: Money; realisasi: Money; persen: number };
++    belanja: { anggaran: Money; realisasi: Money; persen: number };
++    surplus: Money;
++    pembiayaan: { realisasi: Money; persen: number };
++    rincianPendapatan: RincianGroup;
++    rincianBelanja: RincianGroup;
++    pembiayaanRows: PembiayaanRow[];
++};
+diff --git a/resources/js/types/ringkasan.ts b/resources/js/types/ringkasan.ts
+index 63ad7e2..18f5068 100644
+--- a/resources/js/types/ringkasan.ts
++++ b/resources/js/types/ringkasan.ts
+@@ -1,5 +1,5 @@
+ /** Money arrives as a string (Laravel DECIMAL); percents are already 0–100. */
+-type Money = string;
++export type Money = string;
+ 
+ type Realisasi = {
+     realisasi: Money;
